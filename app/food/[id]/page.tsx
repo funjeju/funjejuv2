@@ -88,7 +88,7 @@ export default async function FoodDetailPage({ params }: Props) {
   const seo = await getFoodSeo(r);
   const relatedWebzines = await findWebzinesByRestaurant(r.id);
 
-  // JSON-LD 구조화 데이터 (Restaurant schema)
+  // JSON-LD 구조화 데이터 (Restaurant schema) — 전화·영업시간·대표 메뉴·공식 홈페이지(sameAs) 포함
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Restaurant",
@@ -105,8 +105,10 @@ export default async function FoodDetailPage({ params }: Props) {
     servesCuisine: r.menu,
     url: `${SITE_URL}/food/${id}`,
     keywords: [...seo.keywords, ...seo.longTailKeywords].join(", "),
-    ...(hours && { openingHours: hours }),
-    ...(r.prices && { priceRange: r.prices }),
+    ...(hours && { openingHours: hours.replace(/\s*-\s*/, "-") }),
+    ...(r.prices && { hasMenu: r.prices }),
+    ...(r.phone && { telephone: r.phone }),
+    ...(r.website && { sameAs: [r.website] }),
   };
 
   // FAQPage JSON-LD (구글 리치결과) — 룰 생성 Q/A
@@ -182,6 +184,22 @@ export default async function FoodDetailPage({ params }: Props) {
         )}
         {r.prices && (
           <p className="mt-1 text-sm text-text-secondary">💰 {r.prices}</p>
+        )}
+        {r.phone && (
+          <p className="mt-1 text-sm text-text-secondary">☎ {r.phone}</p>
+        )}
+        {r.website && (
+          <p className="mt-1 text-sm text-text-secondary">
+            🔗{" "}
+            <a
+              href={r.website}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline underline-offset-2 hover:text-text-primary"
+            >
+              {r.website.replace(/^https?:\/\//, "").replace(/\/$/, "")}
+            </a>
+          </p>
         )}
       </header>
 

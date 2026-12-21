@@ -4,7 +4,7 @@ import { SKY_CAMERAS } from "@/lib/sky/cameras";
  * funjeju.com 공개 화면 모드 (2026-11-02~).
  *
  * true  → 공개 화면은 CCTV 별자리(/), 카메라별 페이지(/cctv/{id}, 옛 주소 그대로), 업소 홍보 랜딩(/promo),
- *         영상 새 창(/watch/*)만 연다. 나머지 공개 경로는 middleware.ts 가 / 로 돌려보낸다(307, 임시).
+ *         도민맛집(/food, /food/*), 영상 새 창(/watch/*)만 연다. 나머지 공개 경로는 middleware.ts 가 / 로 돌려보낸다(307, 임시).
  *         기존 페이지·API·데이터는 지우지 않고 그대로 둔다. 관리자(/admin)와 업소 홈페이지(/biz/*)는 계속 열린다.
  * false → 원래 펀제주 전체 화면으로 복귀(원래 홈은 components/legacy/LegacyHomePage.tsx).
  */
@@ -23,6 +23,9 @@ export function isSkyPublicPath(pathname: string): boolean {
   return (
     pathname === "/" ||
     pathname === "/promo" ||
+    // 도민맛집 목록·상세 — 공통 funjeju 레이아웃(사이드바·헤더)을 그대로 쓰므로 isSkyBarePath에는 넣지 않는다
+    pathname === "/food" ||
+    pathname.startsWith("/food/") ||
     pathname.startsWith("/watch/") ||
     pathname.startsWith("/biz/") ||
     isSkyCameraPath(pathname)

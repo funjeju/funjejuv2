@@ -9,6 +9,8 @@ export type Restaurant = {
   prices: string;
   images: string[];       // 파일명 배열
   address?: string;       // 도로명/지번 주소
+  phone?: string;         // 전화번호 (예: "064-794-3206")
+  website?: string;       // 공식 홈페이지 URL
   lat?: number;
   lng?: number;
 };
