@@ -103,17 +103,16 @@ export function SkyHome() {
         ))}
       </div>
 
-      <header className="relative flex flex-wrap items-center justify-between gap-4 px-5 py-6 md:px-14">
+      <header className="relative flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-5 py-3 md:gap-y-4 md:px-14 md:py-4">
         <div className="flex items-center gap-4">
           <span className="sky-serif text-[22px] font-extrabold tracking-[0.24em] text-[#F4F6FF]">FUNJEJU</span>
           <span className="hidden h-[18px] w-px bg-[#2A3350] sm:block" />
           <span className="hidden text-[13px] tracking-[0.08em] text-[#93A0C4] sm:inline">제주 실시간 CCTV</span>
         </div>
-        <nav aria-label="주 메뉴" className="flex flex-wrap gap-6 text-sm font-medium">
+        <nav aria-label="주 메뉴" className="flex flex-wrap gap-x-4 gap-y-1 text-[13px] font-medium sm:gap-x-6 sm:text-sm">
           <a href="#sky" className="text-white">별자리 지도</a>
           <a href="#cams" className="text-[#93A0C4] hover:text-white">카메라 목록</a>
           <Link href="/food" className="text-[#93A0C4] hover:text-white">도민맛집</Link>
-          <a href="https://www.youtube.com/@funjeju" className="text-[#93A0C4] hover:text-white">유튜브 채널</a>
           <a href={mungHomeUrl("nav")} target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 text-[#9FE3BE] hover:text-[#C9F5DC]">
             <span className="h-1.5 w-1.5 rounded-full bg-[#9FE3BE]" />제주멍
           </a>
@@ -124,18 +123,18 @@ export function SkyHome() {
         </div>
       </header>
 
-      <section id="sky" className="relative flex flex-col gap-10 px-5 pt-10 md:px-14 md:pt-14">
-        <div className="flex flex-wrap items-center justify-between gap-10">
-          <div className="flex min-w-0 flex-[1_1_520px] flex-col gap-6">
-            <p className="sky-mono text-xs tracking-[0.32em] text-[#8FB4FF]">33.38°N · 126.53°E · LIVE</p>
-            <h1 className="sky-serif text-5xl font-extrabold leading-[1.08] tracking-[-0.02em] text-[#F6F8FF] md:text-[84px]">
-              제주를 비추는<br />{SKY_CAMERAS.length}개의 별.
-            </h1>
-            <p className="max-w-[520px] text-base leading-[1.8] text-[#B7C2E2] md:text-[17px]">
-              별 하나가 카메라 하나입니다. 별을 누르면 지금 그 바다와 하늘이 새 창에 뜹니다.
-            </p>
-          </div>
-          <div className="flex w-full flex-[0_1_460px] flex-col gap-4">
+      {/* 모바일·태블릿(1열): 제목 → 별자리 지도 → 제주멍/홍보 카드 순. PC(xl, 2열): 제목 왼쪽 · 제주멍/홍보 오른쪽 → 지도 전체 폭. */}
+      <section id="sky" className="relative grid grid-cols-1 gap-x-10 gap-y-4 px-5 pt-4 md:gap-y-6 md:px-14 md:pt-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,460px)] xl:gap-y-6 xl:pt-10">
+        <div className="row-start-1 flex min-w-0 flex-col gap-2 self-center md:gap-3 xl:col-start-1 xl:row-start-1 xl:gap-5">
+          <p className="sky-mono text-xs tracking-[0.32em] text-[#8FB4FF]">33.38°N · 126.53°E · LIVE</p>
+          <h1 className="sky-serif whitespace-nowrap break-keep text-[clamp(22px,7.2vw,28px)] font-extrabold leading-[1.15] tracking-[-0.02em] text-[#F6F8FF] sm:text-4xl md:whitespace-normal md:text-[64px] md:leading-[1.08] xl:text-[84px]">
+            제주를 비추는<br className="hidden md:inline" /> {SKY_CAMERAS.length}개의 별.
+          </h1>
+          <p className="max-w-[520px] text-sm leading-[1.55] text-[#B7C2E2] sm:text-base sm:leading-[1.8] md:text-[17px]">
+            별 하나가 카메라 하나입니다. 별을 누르면 지금 그 바다와 하늘이 새 창에 뜹니다.
+          </p>
+        </div>
+          <div className="row-start-3 flex w-full flex-col gap-4 self-center xl:col-start-2 xl:row-start-1">
           {/* 제주멍 — 첫 화면에서 바로 보이는 큰 사진 카드 */}
           <a
             href={mungHomeUrl("hero")}
@@ -173,8 +172,9 @@ export function SkyHome() {
             <span className="px-1 text-xs leading-[1.7] text-[#8E97B5]">장비와 위치는 사장님이, 365일 24시간 송출은 펀제주가 책임집니다.</span>
           </div>
           </div>
-        </div>
 
+        {/* 별자리 지도 + 범례 + 모바일 안내 — 지도는 모바일에서도 제목 바로 아래(첫 화면)에 온다 */}
+        <div className="row-start-2 flex w-full flex-col gap-3 md:gap-5 xl:col-span-2 xl:row-start-2">
         {/* 마우스: 빈 곳을 누르면 미리보기 닫힘. 터치: 누른 곳에서 가장 가까운 별을 고른다(별이 촘촘해도 손가락으로 집기 쉽게) */}
         <div
           role="presentation"
@@ -266,7 +266,7 @@ export function SkyHome() {
           )}
         </div>
 
-        <div className="mx-auto -mt-4 hidden w-full max-w-[1328px] flex-wrap gap-5 text-[11px] tracking-[0.08em] text-[#93A0C4] sm:flex">
+        <div className="mx-auto hidden w-full max-w-[1328px] flex-wrap gap-5 text-[11px] tracking-[0.08em] text-[#93A0C4] sm:flex">
           <Legend color="#EAF2FF" glow="rgba(150,190,255,0.8)" text={`해안 · 포구 ${SKY_CAMERAS.filter((c) => c.group === "J" || c.group === "S").length}`} />
           <Legend color="#FFF1D6" glow="rgba(255,210,140,0.8)" text="한라산 5" />
           <Legend color="#FFE1A0" glow="rgba(255,190,90,0.8)" text="공항 1" />
@@ -288,6 +288,7 @@ export function SkyHome() {
         ) : (
           <p className="text-center text-xs text-[#6F7BA0] md:hidden">별을 누르면 미리보기, 한 번 더 누르면 새 창이 열립니다</p>
         )}
+        </div>
       </section>
 
       <MungBanner />
