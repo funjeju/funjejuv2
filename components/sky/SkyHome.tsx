@@ -112,6 +112,7 @@ export function SkyHome() {
         <nav aria-label="주 메뉴" className="flex flex-wrap gap-6 text-sm font-medium">
           <a href="#sky" className="text-white">별자리 지도</a>
           <a href="#cams" className="text-[#93A0C4] hover:text-white">카메라 목록</a>
+          <Link href="/food" className="text-[#93A0C4] hover:text-white">도민맛집</Link>
           <a href="https://www.youtube.com/@funjeju" className="text-[#93A0C4] hover:text-white">유튜브 채널</a>
           <a href={mungHomeUrl("nav")} target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 text-[#9FE3BE] hover:text-[#C9F5DC]">
             <span className="h-1.5 w-1.5 rounded-full bg-[#9FE3BE]" />제주멍
