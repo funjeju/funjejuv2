@@ -33,7 +33,7 @@ export function GameHomepageCta({
       <a
         href={homepageUrl}
         {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-        className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-brand-navy py-3.5 text-sm font-bold !text-white shadow-soft transition-colors hover:bg-brand-navy/90"
+        className="flex flex-1 items-center justify-center gap-2 rounded-full bg-[#F6F8FF] px-5 py-3.5 text-sm font-bold !text-[#03050A] transition-colors hover:bg-white"
       >
         🏠 {homepageName || "이 가게"} 홈페이지 보러가기 →
       </a>
@@ -53,10 +53,10 @@ export function GameHomepageCta({
             })
           }
           className={[
-            "flex shrink-0 items-center justify-center gap-1.5 rounded-2xl border px-4 py-3.5 text-sm font-bold transition-colors",
+            "flex shrink-0 items-center justify-center gap-1.5 rounded-full border px-5 py-3.5 text-sm font-bold transition-colors",
             saved
-              ? "border-brand-orange bg-brand-orange/10 text-brand-orange"
-              : "border-border-soft bg-bg-card text-text-secondary hover:border-brand-orange/50 hover:text-brand-orange",
+              ? "border-[#FFD58A] bg-[#FFD58A]/10 text-[#FFD58A]"
+              : "border-[#2A3350] bg-[#0A0F1E] text-[#C3CEEE] hover:border-[#4A5578] hover:text-white",
           ].join(" ")}
           title={saved ? "마이스팟에서 빼기" : "마이스팟에 저장"}
         >

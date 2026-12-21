@@ -8,9 +8,10 @@ type Props = {
   imageUrl?: string;   // 카카오 공유용 이미지
   description?: string;
   compact?: boolean;   // true면 아이콘만, false면 텍스트 포함
+  sky?: boolean;       // 별자리 다크 테마(도민맛집·틀린그림찾기)용
 };
 
-export function ShareButton({ title, url, imageUrl, description, compact = false }: Props) {
+export function ShareButton({ title, url, imageUrl, description, compact = false, sky = false }: Props) {
   const [copied, setCopied] = useState(false);
   const [open, setOpen] = useState(false);
 
@@ -91,8 +92,12 @@ export function ShareButton({ title, url, imageUrl, description, compact = false
         className={[
           "flex items-center gap-1 rounded-full transition-colors",
           compact
-            ? "h-7 w-7 items-center justify-center bg-bg-secondary text-text-secondary hover:bg-border-soft text-sm"
-            : "px-3 py-1.5 text-xs font-semibold border border-border-soft bg-bg-card text-text-secondary hover:bg-bg-secondary",
+            ? sky
+              ? "h-7 w-7 items-center justify-center border border-white/10 bg-white/5 text-[#C3CEEE] hover:bg-white/10 text-sm"
+              : "h-7 w-7 items-center justify-center bg-bg-secondary text-text-secondary hover:bg-border-soft text-sm"
+            : sky
+              ? "px-3 py-1.5 text-xs font-semibold border border-[#2A3350] bg-[#0A0F1E] text-[#C3CEEE] hover:border-[#4A5578] hover:text-white"
+              : "px-3 py-1.5 text-xs font-semibold border border-border-soft bg-bg-card text-text-secondary hover:bg-bg-secondary",
         ].join(" ")}
         title="공유하기"
       >
@@ -111,12 +116,19 @@ export function ShareButton({ title, url, imageUrl, description, compact = false
           {/* backdrop */}
           <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
           {/* dropdown */}
-          <div className="absolute right-0 top-9 z-50 min-w-[140px] overflow-hidden rounded-2xl border border-border-soft bg-bg-card shadow-soft">
+          <div
+            className={[
+              "absolute right-0 top-9 z-50 min-w-[140px] overflow-hidden rounded-2xl",
+              sky
+                ? "border border-[#1A2238] bg-[#0B1020] shadow-[0_24px_60px_rgba(0,0,0,0.55)]"
+                : "border border-border-soft bg-bg-card shadow-soft",
+            ].join(" ")}
+          >
             {hasNativeShare && (
               <button
                 type="button"
                 onClick={shareNative}
-                className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left text-xs font-semibold text-text-primary hover:bg-bg-secondary transition-colors"
+                className={`flex w-full items-center gap-2.5 px-4 py-2.5 text-left text-xs font-semibold transition-colors ${sky ? "text-[#E8EEFF] hover:bg-white/5" : "text-text-primary hover:bg-bg-secondary"}`}
               >
                 <span className="text-base">📤</span> 공유하기
               </button>
@@ -124,28 +136,28 @@ export function ShareButton({ title, url, imageUrl, description, compact = false
             <button
               type="button"
               onClick={shareKakao}
-              className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left text-xs font-semibold text-text-primary hover:bg-bg-secondary transition-colors"
+              className={`flex w-full items-center gap-2.5 px-4 py-2.5 text-left text-xs font-semibold transition-colors ${sky ? "text-[#E8EEFF] hover:bg-white/5" : "text-text-primary hover:bg-bg-secondary"}`}
             >
               <span className="text-base">💬</span> 카카오톡
             </button>
             <button
               type="button"
               onClick={shareTwitter}
-              className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left text-xs font-semibold text-text-primary hover:bg-bg-secondary transition-colors"
+              className={`flex w-full items-center gap-2.5 px-4 py-2.5 text-left text-xs font-semibold transition-colors ${sky ? "text-[#E8EEFF] hover:bg-white/5" : "text-text-primary hover:bg-bg-secondary"}`}
             >
               <span className="text-base">🐦</span> X(트위터)
             </button>
             <button
               type="button"
               onClick={shareFacebook}
-              className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left text-xs font-semibold text-text-primary hover:bg-bg-secondary transition-colors"
+              className={`flex w-full items-center gap-2.5 px-4 py-2.5 text-left text-xs font-semibold transition-colors ${sky ? "text-[#E8EEFF] hover:bg-white/5" : "text-text-primary hover:bg-bg-secondary"}`}
             >
               <span className="text-base">📘</span> 페이스북
             </button>
             <button
               type="button"
               onClick={() => { copyLink(); setOpen(false); }}
-              className="flex w-full items-center gap-2.5 border-t border-border-soft px-4 py-2.5 text-left text-xs font-semibold text-text-primary hover:bg-bg-secondary transition-colors"
+              className={`flex w-full items-center gap-2.5 border-t px-4 py-2.5 text-left text-xs font-semibold transition-colors ${sky ? "border-[#1A2238] text-[#E8EEFF] hover:bg-white/5" : "border-border-soft text-text-primary hover:bg-bg-secondary"}`}
             >
               <span className="text-base">{copied ? "✅" : "🔗"}</span>
               {copied ? "복사됨!" : "링크 복사"}

@@ -27,7 +27,6 @@ export function SpotGamePlay({ game, cta }: { game: SpotGame; cta?: React.ReactN
   const imgRef = useRef<HTMLImageElement>(null);
 
   const foundCount = found.filter(Boolean).length;
-  const allFound = foundCount === game.markers.length;
 
   // 타이머
   useEffect(() => {
@@ -44,20 +43,15 @@ export function SpotGamePlay({ game, cta }: { game: SpotGame; cta?: React.ReactN
     fetch(`/api/spot/${game.id}/play`, { method: "POST" }).catch(() => {});
   }, [game.id]);
 
-  // 클리어 처리
-  useEffect(() => {
-    if (allFound && !cleared) {
-      setCleared(true);
-      setElapsed(Date.now() - startAt);
-    }
-  }, [allFound, cleared, startAt]);
-
   // 클리어하면 댓글 열람 (스포일러 방지)
   useEffect(() => {
     if (cleared) {
       fetch(`/api/spot/${game.id}/comments`).then((r) => r.json()).then((d) => setComments(d.comments ?? [])).catch(() => {});
     }
   }, [cleared, game.id]);
+
+  // 로그인 사용자는 계정 닉네임을 자동 사용 (입력값 없으면 계정 닉네임 → 없으면 익명)
+  const playerName = (user?.displayName ?? name).trim();
 
   async function submitComment() {
     const text = commentText.trim();
@@ -66,7 +60,7 @@ export function SpotGamePlay({ game, cta }: { game: SpotGame; cta?: React.ReactN
     try {
       const r = await fetch(`/api/spot/${game.id}/comments`, {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: name.trim() || "익명", text, cleared: true }),
+        body: JSON.stringify({ name: playerName || "익명", text, cleared: true }),
       });
       const d = await r.json();
       if (d.comments) { setComments(d.comments); setCommentText(""); }
@@ -90,30 +84,30 @@ export function SpotGamePlay({ game, cta }: { game: SpotGame; cta?: React.ReactN
     });
 
     if (hitIdx >= 0) {
-      setFound((f) => f.map((v, i) => (i === hitIdx ? true : v)));
+      const next = found.map((v, i) => (i === hitIdx ? true : v));
+      setFound(next);
+      if (next.every(Boolean)) {
+        setCleared(true);
+        setElapsed(Date.now() - startAt);
+      }
     } else {
       const key = Date.now();
       setMisses((m) => [...m, { side, x, y, key }]);
       setTimeout(() => setMisses((m) => m.filter((mm) => mm.key !== key)), 600);
     }
-  }, [cleared, found, game.markers]);
+  }, [cleared, found, game.markers, startAt]);
 
   async function submit() {
     setSubmitted(true);
     try {
       const r = await fetch(`/api/spot/${game.id}/score`, {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: name.trim() || "익명", timeMs: elapsed }),
+        body: JSON.stringify({ name: playerName || "익명", timeMs: elapsed }),
       });
       const d = await r.json();
       setRankings(d.rankings ?? []);
     } catch { /* ignore */ }
   }
-
-  // 로그인 사용자는 계정 닉네임 자동 사용 (랭킹·댓글에 본인 닉네임 표시)
-  useEffect(() => {
-    if (user?.displayName) setName((n) => n || user.displayName!);
-  }, [user?.displayName]);
 
   // 랭킹 미리 로드
   useEffect(() => {
@@ -145,6 +139,7 @@ export function SpotGamePlay({ game, cta }: { game: SpotGame; cta?: React.ReactN
     const box = (
       <div className={`relative cursor-crosshair overflow-hidden bg-white leading-none ${fit ? "h-full w-full" : ""}`} onClick={(e) => handleClick(e, side)}
         style={!fit && origAspect ? { aspectRatio: String(origAspect) } : undefined}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           ref={side === "L" ? imgRef : undefined}
           src={src}
@@ -153,7 +148,7 @@ export function SpotGamePlay({ game, cta }: { game: SpotGame; cta?: React.ReactN
           className="block h-full w-full select-none"
           style={{ objectFit: "fill", pointerEvents: "none" }}
         />
-        {fit && <span className="absolute left-1.5 top-1.5 z-10 rounded bg-brand-navy/80 px-1.5 py-0.5 text-[10px] font-bold text-white">{label}</span>}
+        {fit && <span className="absolute left-1.5 top-1.5 z-10 rounded bg-[rgba(3,5,10,0.78)] px-1.5 py-0.5 text-[10px] font-bold text-[#F6F8FF]">{label}</span>}
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 h-full w-full">
         <defs>
           <style>{`
@@ -196,7 +191,7 @@ export function SpotGamePlay({ game, cta }: { game: SpotGame; cta?: React.ReactN
     if (fit) return box;
     return (
       <div className="leading-none">
-        <p className="bg-brand-navy pb-1.5 text-center text-[11px] font-bold tracking-wide text-white md:text-xs">{label}</p>
+        <p className="bg-[#0B1020] pb-1.5 text-center text-[11px] font-bold tracking-wide text-[#C3CEEE] md:text-xs">{label}</p>
         {box}
       </div>
     );
@@ -204,63 +199,67 @@ export function SpotGamePlay({ game, cta }: { game: SpotGame; cta?: React.ReactN
 
   return (
     <>
-    <div className="overflow-hidden rounded-2xl border border-border-soft bg-bg-card shadow-card">
-      <div className="relative bg-brand-navy px-5 py-3 text-center text-white">
-        <h1 className="text-lg font-black tracking-wide">{game.title}</h1>
-        <p className="text-[12px] text-white/70">다른 <span className="font-bold text-brand-yellow">{game.markers.length}</span>곳을 찾아보세요!</p>
-        <button
-          type="button"
-          onClick={() => setFullscreen(true)}
-          className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-white/15 px-3 py-1.5 text-[11px] font-bold text-white hover:bg-white/25 transition-colors"
-          title="크게 보기"
-        >
-          🔍 크게 보기
-        </button>
+    <div className="overflow-hidden rounded-2xl border border-[#1A2238] bg-[#0A0F1E] shadow-[0_24px_60px_rgba(0,0,0,0.45)]">
+      <div className="relative border-b border-[#1A2238] bg-[#0B1020] px-5 py-3 text-[#F6F8FF]">
+        <div className="flex items-center justify-between gap-3 md:justify-center">
+          <div className="min-w-0 flex-1 md:max-w-[calc(100%-200px)] md:flex-none md:text-center">
+            <h1 className="truncate text-lg font-black tracking-wide md:whitespace-normal">{game.title}</h1>
+            <p className="text-[12px] text-[#93A0C4]">다른 <span className="font-bold text-[#FFD58A]">{game.markers.length}</span>곳을 찾아보세요!</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setFullscreen(true)}
+            className="shrink-0 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-[11px] font-bold text-[#E8EEFF] transition-colors hover:bg-white/10 md:absolute md:right-3 md:top-1/2 md:-translate-y-1/2"
+            title="크게 보기"
+          >
+            🔍 크게 보기
+          </button>
+        </div>
       </div>
 
-      <div className={`grid gap-[3px] bg-brand-navy p-[3px] ${game.layout === "stack" ? "grid-cols-1" : "grid-cols-2"}`}>
+      <div className={`grid gap-[3px] bg-[#1A2238] p-[3px] ${game.layout === "stack" ? "grid-cols-1" : "grid-cols-2"}`}>
         {renderImg(game.origImage, "L", "원본")}
         {renderImg(game.variantImage, "R", "틀린그림")}
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border-soft bg-bg-secondary px-5 py-3">
-        <span className="text-sm font-black text-text-primary">발견 <span className="text-brand-orange">{foundCount}</span> / {game.markers.length}</span>
-        <span className="text-sm font-bold text-text-secondary">⏱ {fmtTime(elapsed)}</span>
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#1A2238] bg-[#0B1020] px-5 py-3">
+        <span className="text-sm font-bold text-[#E8EEFF]">발견 <span className="text-[#7CF0C8]">{foundCount}</span> / {game.markers.length}</span>
+        <span className="text-sm font-bold text-[#93A0C4]">⏱ {fmtTime(elapsed)}</span>
       </div>
 
       {/* 연결 업체 홈페이지 CTA — 이미지 바로 아래 (댓글·랭킹 위) */}
-      {cta && <div className="border-t border-border-soft px-4 pb-4">{cta}</div>}
+      {cta && <div className="border-t border-[#1A2238] px-4 pb-4">{cta}</div>}
 
       {/* 클리어 → 기록 입력 */}
       {cleared && (
-        <div className="border-t border-border-soft p-5 text-center">
+        <div className="border-t border-[#1A2238] p-5 text-center">
           <p className="text-2xl">🎉</p>
-          <p className="mt-1 text-sm font-black text-text-primary">{fmtTime(elapsed)} 만에 모두 찾았어요!</p>
+          <p className="mt-1 text-sm font-bold text-[#F6F8FF]">{fmtTime(elapsed)} 만에 모두 찾았어요!</p>
           {!submitted ? (
             <div className="mx-auto mt-3 flex max-w-sm items-center gap-2">
               {user ? (
-                <span className="flex min-w-0 flex-1 items-center gap-1.5 rounded-full border border-brand-orange/30 bg-brand-orange/5 px-4 py-2 text-sm font-bold text-brand-orange">
+                <span className="flex min-w-0 flex-1 items-center gap-1.5 rounded-full border border-[#FFD58A]/30 bg-[#FFD58A]/5 px-4 py-2 text-sm font-bold text-[#FFD58A]">
                   👤 <span className="truncate">{user.displayName ?? "회원"}</span>
                 </span>
               ) : (
-                <input value={name} onChange={(e) => setName(e.target.value)} maxLength={12} placeholder="닉네임" className="min-w-0 flex-1 rounded-full border border-border-soft bg-bg-secondary px-4 py-2 text-sm" />
+                <input value={name} onChange={(e) => setName(e.target.value)} maxLength={12} placeholder="닉네임" className="min-w-0 flex-1 rounded-full border border-[#2A3350] bg-[#0B1020] px-4 py-2 text-sm text-[#E8EEFF] placeholder:text-[#5D6A8E] outline-none focus:border-[#8FB4FF]" />
               )}
-              <button onClick={submit} className="shrink-0 whitespace-nowrap rounded-full bg-brand-orange px-4 py-2 text-sm font-bold text-white">랭킹 등록</button>
+              <button onClick={submit} className="shrink-0 whitespace-nowrap rounded-full bg-[#F6F8FF] px-4 py-2 text-sm font-bold text-[#03050A] hover:bg-white">랭킹 등록</button>
             </div>
-          ) : <p className="mt-2 text-xs text-jeju-green">✅ 기록 등록 완료!</p>}
+          ) : <p className="mt-2 text-xs text-[#7CF0C8]">✅ 기록 등록 완료!</p>}
         </div>
       )}
 
       {/* 랭킹 */}
       {rankings.length > 0 && (
-        <div className="border-t border-border-soft p-5">
-          <h2 className="mb-2 text-sm font-black text-text-primary">🏆 최단시간 랭킹</h2>
+        <div className="border-t border-[#1A2238] p-5">
+          <h2 className="mb-2 text-sm font-bold text-[#F6F8FF]">🏆 최단시간 랭킹</h2>
           <div className="space-y-1">
             {rankings.slice(0, 10).map((s, i) => (
               <div key={i} className="flex items-center gap-3 text-[13px]">
-                <span className={`w-5 font-bold ${i < 3 ? "text-brand-orange" : "text-text-secondary"}`}>{i + 1}</span>
-                <span className="flex-1 truncate text-text-primary">{s.name}</span>
-                <span className="font-bold text-text-secondary">{fmtTime(s.timeMs)}</span>
+                <span className={`w-5 font-bold ${i < 3 ? "text-[#FFD58A]" : "text-[#6F7BA0]"}`}>{i + 1}</span>
+                <span className="flex-1 truncate text-[#E8EEFF]">{s.name}</span>
+                <span className="font-bold text-[#93A0C4]">{fmtTime(s.timeMs)}</span>
               </div>
             ))}
           </div>
@@ -268,16 +267,16 @@ export function SpotGamePlay({ game, cta }: { game: SpotGame; cta?: React.ReactN
       )}
 
       {/* 댓글 — 클리어해야 작성·열람 가능 (스포일러 방지) */}
-      <div className="border-t border-border-soft p-5">
-        <h2 className="mb-2 text-sm font-black text-text-primary">💬 댓글</h2>
+      <div className="border-t border-[#1A2238] p-5">
+        <h2 className="mb-2 text-sm font-bold text-[#F6F8FF]">💬 댓글</h2>
         {!cleared ? (
-          <div className="rounded-2xl bg-bg-secondary px-4 py-6 text-center text-sm text-text-secondary">
+          <div className="rounded-2xl border border-[#1A2238] bg-[#0B1020] px-4 py-6 text-center text-sm text-[#93A0C4]">
             🔒 다 찾으면 댓글을 쓰고 다른 사람 댓글도 볼 수 있어요!
           </div>
         ) : (
           <>
             {user && (
-              <p className="mb-1.5 text-[11px] font-semibold text-brand-orange">👤 {user.displayName ?? "회원"} 님으로 작성됩니다</p>
+              <p className="mb-1.5 text-[11px] font-semibold text-[#FFD58A]">👤 {user.displayName ?? "회원"} 님으로 작성됩니다</p>
             )}
             <div className="mb-3 flex gap-2">
               <input
@@ -286,27 +285,27 @@ export function SpotGamePlay({ game, cta }: { game: SpotGame; cta?: React.ReactN
                 onKeyDown={(e) => { if (e.key === "Enter") submitComment(); }}
                 maxLength={300}
                 placeholder="후기를 남겨보세요"
-                className="flex-1 rounded-full border border-border-soft bg-bg-secondary px-4 py-2 text-sm outline-none focus:border-brand-orange"
+                className="min-w-0 flex-1 rounded-full border border-[#2A3350] bg-[#0B1020] px-4 py-2 text-sm text-[#E8EEFF] placeholder:text-[#5D6A8E] outline-none focus:border-[#8FB4FF]"
               />
               <button
                 onClick={submitComment}
                 disabled={commentSending || !commentText.trim()}
-                className="shrink-0 rounded-full bg-brand-orange px-4 py-2 text-sm font-bold text-white disabled:opacity-40"
+                className="shrink-0 rounded-full bg-[#F6F8FF] px-4 py-2 text-sm font-bold text-[#03050A] hover:bg-white disabled:opacity-40"
               >등록</button>
             </div>
             {comments.length === 0 ? (
-              <p className="py-4 text-center text-[13px] text-text-secondary">첫 댓글의 주인공이 되어보세요!</p>
+              <p className="py-4 text-center text-[13px] text-[#93A0C4]">첫 댓글의 주인공이 되어보세요!</p>
             ) : (
               <div className="space-y-2.5">
                 {comments.map((c, i) => (
-                  <div key={i} className="rounded-xl bg-bg-secondary px-3.5 py-2.5">
+                  <div key={i} className="rounded-xl border border-[#1A2238] bg-[#0B1020] px-3.5 py-2.5">
                     <div className="flex items-center justify-between">
-                      <span className="text-[13px] font-bold text-text-primary">{c.name}</span>
-                      <span className="text-[10px] text-text-secondary/70">
+                      <span className="text-[13px] font-bold text-[#F6F8FF]">{c.name}</span>
+                      <span className="text-[10px] text-[#6F7BA0]">
                         {new Date(c.createdAt).toLocaleDateString("ko-KR", { month: "short", day: "numeric" })}
                       </span>
                     </div>
-                    <p className="mt-0.5 whitespace-pre-wrap break-words text-[13px] text-text-secondary">{c.text}</p>
+                    <p className="mt-0.5 whitespace-pre-wrap break-words text-[13px] text-[#C3CEEE]">{c.text}</p>
                   </div>
                 ))}
               </div>
@@ -321,12 +320,12 @@ export function SpotGamePlay({ game, cta }: { game: SpotGame; cta?: React.ReactN
       <div className="fixed inset-0 z-[80] flex flex-col bg-black/95">
         <div className="flex shrink-0 items-center justify-between gap-2 px-4 py-2 text-white">
           <span className="min-w-0 truncate text-sm font-bold">{game.title} · 발견 {foundCount}/{game.markers.length} · ⏱ {fmtTime(elapsed)}</span>
-          <button type="button" onClick={() => setFullscreen(false)} className="shrink-0 rounded-full bg-white/15 px-3 py-1.5 text-xs font-bold hover:bg-white/25 transition-colors">✕ 닫기</button>
+          <button type="button" onClick={() => setFullscreen(false)} className="shrink-0 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-bold text-[#E8EEFF] transition-colors hover:bg-white/10">✕ 닫기</button>
         </div>
         <div ref={fsAreaRef} className="flex min-h-0 flex-1 items-center justify-center overflow-hidden p-1">
           <div
             style={fsGrid ? { width: fsGrid.w, height: fsGrid.h } : undefined}
-            className={`grid gap-[2px] bg-brand-navy ${game.layout === "stack" ? "grid-rows-2" : "grid-cols-2"}`}
+            className={`grid gap-[2px] bg-[#1A2238] ${game.layout === "stack" ? "grid-rows-2" : "grid-cols-2"}`}
           >
             {renderImg(game.origImage, "L", "원본", true)}
             {renderImg(game.variantImage, "R", "틀린그림", true)}

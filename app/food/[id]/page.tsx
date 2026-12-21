@@ -13,6 +13,10 @@ import {
 import { getFoodSeo } from "@/lib/food-seo-store";
 import { findWebzinesByRestaurant } from "@/lib/contents";
 import { ShareButton } from "@/components/common/ShareButton";
+import { SkyHeader } from "@/components/sky/SkyHeader";
+import { SkyFooter } from "@/components/sky/SkyFooter";
+import { SkyFonts } from "@/components/sky/SkyFonts";
+import { SKY_ONLY_PUBLIC } from "@/constants/public-mode";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -86,7 +90,8 @@ export default async function FoodDetailPage({ params }: Props) {
   const hours = formatHours(r.hours);
   const isFunjejuCertified = options.includes("펀제주인증");
   const seo = await getFoodSeo(r);
-  const relatedWebzines = await findWebzinesByRestaurant(r.id);
+  // 별자리 공개 모드에서는 /webzine/* 이 307로 막혀 있어(죽은 링크) 웹진 섹션을 그리지 않는다.
+  const relatedWebzines = SKY_ONLY_PUBLIC ? [] : await findWebzinesByRestaurant(r.id).catch(() => []);
 
   // JSON-LD 구조화 데이터 (Restaurant schema) — 전화·영업시간·대표 메뉴·공식 홈페이지(sameAs) 포함
   const jsonLd = {
@@ -123,240 +128,278 @@ export default async function FoodDetailPage({ params }: Props) {
   };
 
   return (
-    <article className="mx-auto max-w-3xl px-0 md:px-4 md:py-6">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
-      />
-
-      {/* Back */}
-      <div className="px-4 pb-3 md:px-0">
-        <Link href="/food" className="inline-flex items-center gap-1 text-sm font-medium text-text-secondary hover:text-text-primary transition-colors">
-          ← 도민맛집 목록
-        </Link>
-      </div>
-
-      {/* 메인 이미지 */}
-      {r.images?.[0] && (
-        <div className="relative aspect-[16/10] overflow-hidden bg-bg-secondary md:rounded-2xl">
-          <Image
-            src={restaurantImageUrl(r.images[0])!}
-            alt={r.title}
-            fill
-            sizes="(max-width: 768px) 100vw, 800px"
-            className="object-cover"
-            priority
-          />
-          {isFunjejuCertified && (
-            <span className="absolute left-4 top-4 rounded-full bg-brand-orange px-3 py-1.5 text-xs font-bold text-white shadow-soft">
-              ✓ 펀제주 인증 맛집
-            </span>
-          )}
-        </div>
-      )}
-
-      {/* 헤더 */}
-      <header className="px-4 pt-4 md:px-0">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span className="rounded-full bg-brand-orange/10 px-2.5 py-0.5 text-[10px] font-bold text-brand-orange">
-            {r.menu}
-          </span>
-          <span className="rounded-full bg-brand-navy/10 px-2.5 py-0.5 text-[10px] font-bold text-brand-navy">
-            📍 {r.region}
-          </span>
-        </div>
-        <div className="mt-2 flex items-start justify-between gap-3">
-          <h1 className="text-2xl font-black text-text-primary md:text-3xl">
-            {r.title}
-          </h1>
-          <ShareButton
-            title={`${r.title} — 제주 도민맛집 | FunJeju`}
-            description={`제주 ${r.region} ${r.menu} 맛집 ${r.title}`}
-            imageUrl={r.images?.[0] ?? undefined}
-          />
-        </div>
-        {hours && (
-          <p className="mt-2 text-sm text-text-secondary">⏰ {hours}</p>
-        )}
-        {r.prices && (
-          <p className="mt-1 text-sm text-text-secondary">💰 {r.prices}</p>
-        )}
-        {r.phone && (
-          <p className="mt-1 text-sm text-text-secondary">☎ {r.phone}</p>
-        )}
-        {r.website && (
-          <p className="mt-1 text-sm text-text-secondary">
-            🔗{" "}
-            <a
-              href={r.website}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline underline-offset-2 hover:text-text-primary"
-            >
-              {r.website.replace(/^https?:\/\//, "").replace(/\/$/, "")}
-            </a>
-          </p>
-        )}
-      </header>
-
-      {/* 옵션 */}
-      {options.length > 0 && (
-        <section className="mx-4 mt-4 rounded-2xl border border-border-soft bg-bg-card p-4 shadow-card md:mx-0">
-          <p className="mb-2 text-xs font-bold text-text-secondary">편의시설 · 옵션</p>
-          <div className="flex flex-wrap gap-1.5">
-            {options.map((opt) => (
-              <span
-                key={opt}
-                className={[
-                  "rounded-full px-2.5 py-0.5 text-[11px] font-medium",
-                  opt === "펀제주인증"
-                    ? "bg-brand-orange/10 text-brand-orange"
-                    : "bg-bg-secondary text-text-secondary",
-                ].join(" ")}
-              >
-                {opt}
-              </span>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* SEO 소개 (제주·지역·메뉴 키워드 본문 — 3문단, h2로 크롤러 시그널) */}
-      <section className="mx-4 mt-4 md:mx-0">
-        <h2 className="mb-3 text-base font-bold text-text-primary">
-          제주 {r.region} {r.menu} 맛집 {r.title} 소개
-        </h2>
-        <div className="space-y-3">
-          {seo.intro.split("\n\n").map((para, i) => (
-            <p key={i} className="text-sm leading-7 text-text-primary">{para}</p>
-          ))}
-        </div>
-        <div className="mt-3 flex flex-wrap gap-1.5">
-          {seo.highlights.map((h) => (
-            <span key={h} className="rounded-full bg-jeju-green/10 px-2.5 py-0.5 text-[11px] font-medium text-jeju-green">
-              {h}
-            </span>
-          ))}
-        </div>
-      </section>
-
-      {/* 본문 */}
-      <section className="prose prose-sm mx-4 mt-5 max-w-none rounded-2xl border border-border-soft bg-bg-card p-5 shadow-card md:mx-0">
-        <div
-          className="text-sm leading-7 text-text-primary [&_p]:mb-3 [&_img]:my-3 [&_img]:rounded-xl"
-          dangerouslySetInnerHTML={{
-            __html: r.content
-              .replace(/rnrn/g, "<br/><br/>")
-              .replace(/style="[^"]*"/g, ""),
-          }}
+    <>
+      <SkyFonts />
+      <div
+        className="sky-root flex min-h-screen flex-col text-[#E8EEFF]"
+        style={{
+          backgroundColor: "#03050A",
+          backgroundImage:
+            "radial-gradient(ellipse 60% 40% at 85% 0%, rgba(64,86,190,0.18), transparent 70%), radial-gradient(ellipse 50% 36% at 5% 28%, rgba(30,110,150,0.10), transparent 70%)",
+        }}
+      >
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
-      </section>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+        />
 
-      {/* 이미지 갤러리 */}
-      {r.images.length > 1 && (
-        <section className="mt-5 px-4 md:px-0">
-          <p className="mb-3 text-sm font-bold text-text-primary">📷 사진</p>
-          <div className="grid grid-cols-2 gap-2 md:grid-cols-3">
-            {r.images.slice(1).map((img, i) => (
-              <div key={img} className="relative aspect-square overflow-hidden rounded-xl bg-bg-secondary">
+        <SkyHeader active="food" />
+
+        <main className="relative mx-auto w-full max-w-3xl flex-1 px-5 pb-20 pt-4 md:px-6 md:pt-6">
+          {/* Back */}
+          <div className="pb-4">
+            <Link href="/food" className="inline-flex items-center gap-1 text-sm font-medium text-[#8FB4FF] transition-colors hover:text-white">
+              ← 도민맛집 목록
+            </Link>
+          </div>
+
+          <article className="flex flex-col gap-7">
+            {/* 메인 이미지 */}
+            {r.images?.[0] && (
+              <div className="relative aspect-[16/10] overflow-hidden rounded-2xl border border-[#1A2238] bg-[#0B1020]">
                 <Image
-                  src={restaurantImageUrl(img)!}
-                  alt={`${r.title} 사진 ${i + 2}`}
+                  src={restaurantImageUrl(r.images[0])!}
+                  alt={r.title}
                   fill
-                  sizes="(max-width: 768px) 50vw, 33vw"
+                  sizes="(max-width: 768px) 100vw, 800px"
                   className="object-cover"
-                  loading="lazy"
+                  priority
                 />
+                {isFunjejuCertified && (
+                  <span className="absolute left-4 top-4 rounded-full bg-[#FFD58A] px-3 py-1.5 text-xs font-bold text-[#06140D] shadow-lg">
+                    ✓ 펀제주 인증 맛집
+                  </span>
+                )}
               </div>
-            ))}
-          </div>
-        </section>
-      )}
+            )}
 
-      {/* 이 맛집이 소개된 웹진 (맛집→웹진 역링크) */}
-      {relatedWebzines.length > 0 && (
-        <section className="mt-8 px-4 md:px-0">
-          <h2 className="mb-3 text-sm font-bold text-text-primary">📖 이 맛집이 소개된 여행 웹진</h2>
-          <div className="space-y-2">
-            {relatedWebzines.map((w) => (
-              <Link
-                key={w.id}
-                href={`/webzine/${w.slug}`}
-                className="block rounded-2xl border border-border-soft bg-bg-card p-3.5 shadow-card transition-colors hover:border-brand-navy"
-              >
-                <span className="text-[10px] font-bold text-brand-navy">📍 {w.region} {w.menu}</span>
-                <p className="mt-0.5 text-[13px] font-bold text-text-primary">{w.title}</p>
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
+            {/* 헤더 */}
+            <header className="flex flex-col gap-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded-full border border-[#8FB4FF]/35 bg-[#8FB4FF]/10 px-2.5 py-0.5 text-[11px] font-bold text-[#8FB4FF]">
+                  {r.menu}
+                </span>
+                <span className="rounded-full border border-[#2A3350] px-2.5 py-0.5 text-[11px] font-semibold text-[#C3CEEE]">
+                  {r.region}
+                </span>
+              </div>
+              <div className="flex items-start justify-between gap-3">
+                <h1 className="sky-serif text-[30px] font-extrabold leading-[1.18] tracking-[-0.01em] text-[#F6F8FF] md:text-[42px]">
+                  {r.title}
+                </h1>
+                <div className="shrink-0 pt-1">
+                  <ShareButton
+                    title={`${r.title} — 제주 도민맛집 | FunJeju`}
+                    description={`제주 ${r.region} ${r.menu} 맛집 ${r.title}`}
+                    imageUrl={r.images?.[0] ?? undefined}
+                    sky
+                  />
+                </div>
+              </div>
 
-      {/* 자주 묻는 질문 (FAQPage JSON-LD 대응) */}
-      {seo.faqs.length > 0 && (
-        <section className="mt-8 px-4 md:px-0">
-          <h2 className="mb-3 text-sm font-bold text-text-primary">자주 묻는 질문</h2>
-          <div className="space-y-2.5">
-            {seo.faqs.map((f) => (
-              <details key={f.q} className="rounded-2xl border border-border-soft bg-bg-card p-4">
-                <summary className="cursor-pointer list-none text-[13px] font-bold text-text-primary">
-                  Q. {f.q}
-                </summary>
-                <p className="mt-2 text-[12px] leading-6 text-text-secondary">{f.a}</p>
-              </details>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* 관련 맛집 */}
-      {related.length > 0 && (
-        <section className="mt-8 px-4 md:px-0">
-          <p className="mb-3 text-sm font-bold text-text-primary">
-            📍 {r.region} 다른 맛집
-          </p>
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
-            {related.map((x) => (
-              <Link
-                key={x.id}
-                href={`/food/${x.id}`}
-                className="group overflow-hidden rounded-xl border border-border-soft bg-bg-card shadow-card transition-transform hover:scale-[1.02]"
-              >
-                <div className="relative aspect-square bg-bg-secondary">
-                  {x.thumbnail && (
-                    <Image
-                      src={x.thumbnail}
-                      alt={x.title}
-                      fill
-                      sizes="(max-width: 768px) 50vw, 33vw"
-                      className="object-cover"
-                      loading="lazy"
-                    />
+              {(hours || r.prices || r.phone || r.website) && (
+                <dl className="flex flex-col gap-2.5 rounded-2xl border border-[#1A2238] bg-[rgba(8,12,24,0.6)] p-4 text-sm">
+                  {hours && (
+                    <div className="flex gap-3">
+                      <dt className="w-[68px] shrink-0 text-xs font-semibold text-[#8FB4FF]">영업시간</dt>
+                      <dd className="text-[#D8DEF0]">{hours}</dd>
+                    </div>
                   )}
-                </div>
-                <div className="p-2">
-                  <span className="text-[9px] font-bold text-brand-orange">{x.menu}</span>
-                  <p className="line-clamp-1 text-xs font-bold text-text-primary">{x.title}</p>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
+                  {r.prices && (
+                    <div className="flex gap-3">
+                      <dt className="w-[68px] shrink-0 text-xs font-semibold text-[#8FB4FF]">대표 메뉴</dt>
+                      <dd className="min-w-0 text-[#D8DEF0] [word-break:keep-all]">{r.prices}</dd>
+                    </div>
+                  )}
+                  {r.phone && (
+                    <div className="flex gap-3">
+                      <dt className="w-[68px] shrink-0 text-xs font-semibold text-[#8FB4FF]">전화</dt>
+                      <dd className="text-[#D8DEF0]">{r.phone}</dd>
+                    </div>
+                  )}
+                  {r.website && (
+                    <div className="flex gap-3">
+                      <dt className="w-[68px] shrink-0 text-xs font-semibold text-[#8FB4FF]">홈페이지</dt>
+                      <dd className="min-w-0">
+                        <a
+                          href={r.website}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="break-all text-[#8FB4FF] underline underline-offset-2 hover:text-white"
+                        >
+                          {r.website.replace(/^https?:\/\//, "").replace(/\/$/, "")}
+                        </a>
+                      </dd>
+                    </div>
+                  )}
+                </dl>
+              )}
+            </header>
 
-      {/* 하단 CTA */}
-      <div className="mt-8 px-4 pb-8 md:px-0">
-        <Link
-          href="/food"
-          className="block w-full rounded-2xl border border-border-soft bg-bg-card py-3 text-center text-sm font-semibold text-text-primary hover:bg-bg-secondary transition-colors"
-        >
-          ← 도민맛집 목록으로 돌아가기
-        </Link>
+            {/* 옵션 */}
+            {options.length > 0 && (
+              <section className="rounded-2xl border border-[#1A2238] bg-[#0A0F1E] p-4">
+                <p className="mb-2.5 text-xs font-semibold tracking-[0.14em] text-[#8FB4FF]">편의시설 · 옵션</p>
+                <div className="flex flex-wrap gap-1.5">
+                  {options.map((opt) => (
+                    <span
+                      key={opt}
+                      className={[
+                        "rounded-full border px-2.5 py-1 text-[11px] font-medium",
+                        opt === "펀제주인증"
+                          ? "border-[#FFD58A]/40 bg-[#FFD58A]/10 text-[#FFD58A]"
+                          : "border-[#2A3350] text-[#C3CEEE]",
+                      ].join(" ")}
+                    >
+                      {opt}
+                    </span>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* SEO 소개 (제주·지역·메뉴 키워드 본문 — 3문단, h2로 크롤러 시그널) */}
+            <section className="flex flex-col gap-4">
+              <h2 className="sky-serif text-xl font-extrabold leading-snug text-[#F6F8FF] md:text-2xl">
+                제주 {r.region} {r.menu} 맛집 {r.title} 소개
+              </h2>
+              <div className="space-y-3">
+                {seo.intro.split("\n\n").map((para, i) => (
+                  <p key={i} className="text-[15px] leading-[1.9] text-[#C3CEEE]">{para}</p>
+                ))}
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {seo.highlights.map((h) => (
+                  <span key={h} className="rounded-full border border-[rgba(159,227,190,0.3)] bg-[rgba(159,227,190,0.08)] px-2.5 py-1 text-[11px] font-medium text-[#9FE3BE]">
+                    {h}
+                  </span>
+                ))}
+              </div>
+            </section>
+
+            {/* 본문 */}
+            <section className="rounded-2xl border border-[#1A2238] bg-[#0A0F1E] p-5 md:p-6">
+              <div
+                className="sky-prose"
+                dangerouslySetInnerHTML={{
+                  __html: r.content
+                    .replace(/rnrn/g, "<br/><br/>")
+                    .replace(/style="[^"]*"/g, ""),
+                }}
+              />
+            </section>
+
+            {/* 이미지 갤러리 */}
+            {r.images.length > 1 && (
+              <section>
+                <p className="mb-3 text-sm font-semibold tracking-[0.1em] text-[#8FB4FF]">사진</p>
+                <div className="grid grid-cols-2 gap-2 md:grid-cols-3 md:gap-3">
+                  {r.images.slice(1).map((img, i) => (
+                    <div key={img} className="relative aspect-square overflow-hidden rounded-xl border border-[#1A2238] bg-[#0B1020]">
+                      <Image
+                        src={restaurantImageUrl(img)!}
+                        alt={`${r.title} 사진 ${i + 2}`}
+                        fill
+                        sizes="(max-width: 768px) 50vw, 33vw"
+                        className="object-cover"
+                        loading="lazy"
+                      />
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* 이 맛집이 소개된 웹진 (맛집→웹진 역링크) — 별자리 공개 모드에서는 숨김 */}
+            {relatedWebzines.length > 0 && (
+              <section>
+                <h2 className="mb-3 text-sm font-semibold tracking-[0.1em] text-[#8FB4FF]">이 맛집이 소개된 여행 웹진</h2>
+                <div className="flex flex-col gap-2">
+                  {relatedWebzines.map((w) => (
+                    <Link
+                      key={w.id}
+                      href={`/webzine/${w.slug}`}
+                      className="block rounded-2xl border border-[#1A2238] bg-[#0A0F1E] p-3.5 transition-colors hover:border-[#4A5578]"
+                    >
+                      <span className="text-[10px] font-bold text-[#8FB4FF]">{w.region} {w.menu}</span>
+                      <p className="mt-0.5 text-[13px] font-bold text-[#F6F8FF]">{w.title}</p>
+                    </Link>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* 자주 묻는 질문 (FAQPage JSON-LD 대응) */}
+            {seo.faqs.length > 0 && (
+              <section>
+                <h2 className="sky-serif mb-3 text-xl font-extrabold text-[#F6F8FF]">자주 묻는 질문</h2>
+                <div className="flex flex-col gap-2.5">
+                  {seo.faqs.map((f) => (
+                    <details key={f.q} className="rounded-2xl border border-[#1A2238] bg-[#0A0F1E] p-4">
+                      <summary className="cursor-pointer list-none text-[14px] font-bold text-[#F6F8FF]">
+                        <span className="mr-2 text-[#8FB4FF]">Q.</span>{f.q}
+                      </summary>
+                      <p className="mt-2.5 text-[13px] leading-[1.85] text-[#B7C2E2]">{f.a}</p>
+                    </details>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* 관련 맛집 */}
+            {related.length > 0 && (
+              <section>
+                <h2 className="mb-3 text-sm font-semibold tracking-[0.1em] text-[#8FB4FF]">
+                  {r.region} 다른 맛집
+                </h2>
+                <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
+                  {related.map((x) => (
+                    <Link
+                      key={x.id}
+                      href={`/food/${x.id}`}
+                      className="group overflow-hidden rounded-2xl border border-[#1A2238] bg-[#0A0F1E] transition-all duration-300 hover:border-[#A9C0FF]/50"
+                    >
+                      <div className="relative aspect-square overflow-hidden bg-[#0B1020]">
+                        {x.thumbnail && (
+                          <Image
+                            src={x.thumbnail}
+                            alt={x.title}
+                            fill
+                            sizes="(max-width: 768px) 50vw, 33vw"
+                            className="object-cover transition-transform duration-500 group-hover:scale-[1.05]"
+                            loading="lazy"
+                          />
+                        )}
+                      </div>
+                      <div className="p-2.5">
+                        <span className="text-[10px] font-bold text-[#8FB4FF]">{x.menu}</span>
+                        <p className="mt-0.5 line-clamp-1 text-[13px] font-bold text-[#F6F8FF]">{x.title}</p>
+                        <p className="text-[10px] text-[#6F7BA0]">{x.region}</p>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* 하단 CTA */}
+            <div>
+              <Link
+                href="/food"
+                className="block w-full rounded-full border border-[#2A3350] py-3 text-center text-sm font-semibold text-[#E8EEFF] transition-colors hover:border-[#4A5578]"
+              >
+                ← 도민맛집 목록으로 돌아가기
+              </Link>
+            </div>
+          </article>
+        </main>
+
+        <SkyFooter />
       </div>
-    </article>
+    </>
   );
 }

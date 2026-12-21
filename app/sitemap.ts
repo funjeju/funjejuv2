@@ -42,6 +42,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (SKY_ONLY_PUBLIC) {
     const skyDate = new Date("2026-11-04T00:00:00.000Z");
     const foodDate = new Date("2026-12-22T00:00:00.000Z");
+    const spotDate = new Date("2026-12-22T00:00:00.000Z");
     return [
       { url: BASE, lastModified: skyDate, changeFrequency: "always", priority: 1.0 },
       // 카메라별 페이지 — 예전에 색인된 /cctv/{id} 주소 그대로
@@ -50,6 +51,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       // 도민맛집 — 공개 재개(2026-12-22)로 목록·상세 589곳 색인 신호를 다시 보낸다
       { url: `${BASE}/food`, lastModified: foodDate, changeFrequency: "weekly", priority: 0.9 },
       ...foodPages.map((p) => ({ ...p, lastModified: foodDate })),
+      // 틀린그림찾기 — 공개 부활(2026-12-22)
+      { url: `${BASE}/game/spot`, lastModified: spotDate, changeFrequency: "weekly", priority: 0.8 },
     ];
   }
 

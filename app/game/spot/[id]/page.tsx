@@ -6,6 +6,9 @@ import { resolveGameSpot } from "@/lib/game-biz-link";
 import { SpotGamePlay } from "@/components/spot/SpotGamePlay";
 import { GameHomepageCta } from "@/components/spot/GameHomepageCta";
 import { ShareButton } from "@/components/common/ShareButton";
+import { SkyHeader } from "@/components/sky/SkyHeader";
+import { SkyFooter } from "@/components/sky/SkyFooter";
+import { SkyFonts } from "@/components/sky/SkyFonts";
 
 export const revalidate = false; // 영구 캐시 — 발행/수정 시 revalidatePath로 즉시 반영(admin/spot). 봇 크롤 ISR Write 0
 export const dynamicParams = true;
@@ -66,16 +69,34 @@ export default async function SpotPlayPage({
   });
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-6">
-      <div className="mb-3 flex items-center justify-between">
-        <Link href="/game/spot" className="inline-block text-xs font-medium text-brand-orange">← 게임 갤러리</Link>
-        <ShareButton title={`${g.title} — 제주 틀린그림찾기 | 펀제주`} url={`https://funjeju.com/game/spot/${id}`} description={`다른 ${g.diffCount}곳을 찾아보세요!`} />
+    <>
+      <SkyFonts />
+      <div
+        className="sky-root flex min-h-screen flex-col text-[#E8EEFF]"
+        style={{
+          backgroundColor: "#03050A",
+          backgroundImage:
+            "radial-gradient(ellipse 60% 40% at 85% 0%, rgba(64,86,190,0.18), transparent 70%), radial-gradient(ellipse 50% 36% at 5% 28%, rgba(30,110,150,0.10), transparent 70%)",
+        }}
+      >
+        <SkyHeader active="spot" />
+
+        <main className="relative mx-auto w-full max-w-5xl flex-1 px-5 pb-20 pt-4 md:px-6 md:pt-6">
+          <div className="mb-3 flex items-center justify-between">
+            <Link href="/game/spot" className="inline-block text-xs font-medium text-[#8FB4FF] transition-colors hover:text-white">
+              ← 게임 갤러리
+            </Link>
+            <ShareButton title={`${g.title} — 제주 틀린그림찾기 | 펀제주`} url={`https://funjeju.com/game/spot/${id}`} description={`다른 ${g.diffCount}곳을 찾아보세요!`} sky />
+          </div>
+          {/* 홈페이지 CTA를 게임 카드 안(이미지 바로 아래·댓글/랭킹 위)으로 주입 */}
+          <SpotGamePlay
+            game={game}
+            cta={g.homepageUrl ? <GameHomepageCta homepageUrl={g.homepageUrl} homepageName={g.homepageName} spot={spot} /> : undefined}
+          />
+        </main>
+
+        <SkyFooter />
       </div>
-      {/* 홈페이지 CTA를 게임 카드 안(이미지 바로 아래·댓글/랭킹 위)으로 주입 */}
-      <SpotGamePlay
-        game={game}
-        cta={g.homepageUrl ? <GameHomepageCta homepageUrl={g.homepageUrl} homepageName={g.homepageName} spot={spot} /> : undefined}
-      />
-    </div>
+    </>
   );
 }

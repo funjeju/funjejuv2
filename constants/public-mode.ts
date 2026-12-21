@@ -4,7 +4,8 @@ import { SKY_CAMERAS } from "@/lib/sky/cameras";
  * funjeju.com 공개 화면 모드 (2026-11-02~).
  *
  * true  → 공개 화면은 CCTV 별자리(/), 카메라별 페이지(/cctv/{id}, 옛 주소 그대로), 업소 홍보 랜딩(/promo),
- *         도민맛집(/food, /food/*), 영상 새 창(/watch/*)만 연다. 나머지 공개 경로는 middleware.ts 가 / 로 돌려보낸다(307, 임시).
+ *         도민맛집(/food, /food/*), 틀린그림찾기(/game/spot, /game/spot/*), 영상 새 창(/watch/*)만 연다.
+ *         나머지 공개 경로는 middleware.ts 가 / 로 돌려보낸다(307, 임시).
  *         기존 페이지·API·데이터는 지우지 않고 그대로 둔다. 관리자(/admin)와 업소 홈페이지(/biz/*)는 계속 열린다.
  * false → 원래 펀제주 전체 화면으로 복귀(원래 홈은 components/legacy/LegacyHomePage.tsx).
  */
@@ -23,16 +24,29 @@ export function isSkyPublicPath(pathname: string): boolean {
   return (
     pathname === "/" ||
     pathname === "/promo" ||
-    // 도민맛집 목록·상세 — 공통 funjeju 레이아웃(사이드바·헤더)을 그대로 쓰므로 isSkyBarePath에는 넣지 않는다
+    // 도민맛집 목록·상세 — 별자리 메인과 같은 다크 헤더를 쓰는 독립 화면(isSkyBarePath)
     pathname === "/food" ||
     pathname.startsWith("/food/") ||
+    // 틀린그림찾기 목록·플레이 — 2026-12-22 공개 부활
+    pathname === "/game/spot" ||
+    pathname.startsWith("/game/spot/") ||
     pathname.startsWith("/watch/") ||
     pathname.startsWith("/biz/") ||
     isSkyCameraPath(pathname)
   );
 }
 
-/** funjeju 공통 레이아웃(사이드바·헤더·챗봇·공지 팝업) 없이 전체 화면으로 그리는 경로 */
+/** funjeju 공통 레이아웃(사이드바·헤더·하단탭·챗봇·공지 팝업) 없이 전체 화면으로 그리는 경로 */
 export function isSkyBarePath(pathname: string): boolean {
-  return SKY_ONLY_PUBLIC && (pathname === "/" || pathname === "/promo" || pathname.startsWith("/watch/") || isSkyCameraPath(pathname));
+  return (
+    SKY_ONLY_PUBLIC &&
+    (pathname === "/" ||
+      pathname === "/promo" ||
+      pathname === "/food" ||
+      pathname.startsWith("/food/") ||
+      pathname === "/game/spot" ||
+      pathname.startsWith("/game/spot/") ||
+      pathname.startsWith("/watch/") ||
+      isSkyCameraPath(pathname))
+  );
 }
