@@ -113,3 +113,22 @@ select {
 @media (prefers-reduced-motion: reduce) {
   .sky-tw, .sky-bgtw, .sky-pulse, .sky-breathe, .sky-breathe-layer, .sky-comet, .sky-comet-slow, .sky-cta, .sky-mung-glow { animation: none; }
 }
+
+/* 별자리 테마 페이지(/, /food, /game/spot …)에서는 html·body 바탕도 밤색으로 맞춘다 */
+html:has(.sky-root),
+body:has(.sky-root) {
+  background: #03050A;
+}
+
+/* 도민맛집 상세 본문(HTML) — 별자리 다크 테마 */
+.sky-prose { color: #C3CEEE; font-size: 15px; line-height: 1.9; }
+.sky-prose p { margin: 0 0 12px; }
+.sky-prose p:last-child { margin-bottom: 0; }
+.sky-prose h3 { margin: 22px 0 10px; font-family: "Nanum Myeongjo", serif; font-size: 19px; font-weight: 800; color: #F6F8FF; }
+.sky-prose h3:first-child { margin-top: 0; }
+.sky-prose ul { margin: 0 0 14px; padding-left: 20px; list-style: disc; }
+.sky-prose ol { margin: 0 0 14px; padding-left: 22px; list-style: decimal; }
+.sky-prose li { margin: 4px 0; }
+.sky-prose a { color: #8FB4FF; text-decoration: underline; text-underline-offset: 3px; word-break: break-all; }
+.sky-prose strong, .sky-prose b { color: #F6F8FF; }
+.sky-prose img { margin: 14px 0; border-radius: 14px; max-width: 100%; height: auto; }

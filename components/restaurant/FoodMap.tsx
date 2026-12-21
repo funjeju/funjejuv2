@@ -250,12 +250,12 @@ export function FoodMap({ restaurants }: Props) {
       <div className="relative">
         <div
           ref={containerRef}
-          className="h-[60vh] w-full rounded-2xl border border-border-soft bg-bg-secondary overflow-hidden"
+          className="h-[60vh] w-full overflow-hidden rounded-2xl border border-[#1A2238] bg-[#0A0F1E]"
         />
         {progress.total > 0 && progress.loaded + progress.failed < progress.total && (
-          <div className="absolute right-3 top-3 rounded-full bg-bg-card/95 px-3 py-1.5 text-[11px] font-semibold shadow-card">
+          <div className="absolute right-3 top-3 rounded-full border border-white/10 bg-[rgba(3,5,10,0.82)] px-3 py-1.5 text-[11px] font-semibold text-[#E8EEFF]">
             📍 {progress.loaded}/{progress.total} 표시 중
-            {progress.failed > 0 && <span className="ml-1 text-text-secondary">(좌표 없음 {progress.failed})</span>}
+            {progress.failed > 0 && <span className="ml-1 text-[#6F7BA0]">(좌표 없음 {progress.failed})</span>}
           </div>
         )}
       </div>
@@ -271,7 +271,7 @@ export function FoodMap({ restaurants }: Props) {
           { label: "양식",   emoji: "🍝", bg: "#7c5fa3" },
           { label: "카페",   emoji: "☕", bg: "#a06d3a" },
         ].map((c) => (
-          <span key={c.label} className="flex items-center gap-1 rounded-full bg-bg-card border border-border-soft px-2 py-0.5 text-[10px] font-semibold text-text-secondary">
+          <span key={c.label} className="flex items-center gap-1 rounded-full border border-[#1A2238] bg-[#0A0F1E] px-2 py-0.5 text-[10px] font-semibold text-[#93A0C4]">
             <span style={{ background: c.bg }} className="inline-flex h-4 w-4 items-center justify-center rounded-full text-[10px] text-white border border-white shadow-sm">
               {c.emoji}
             </span>
@@ -287,7 +287,7 @@ export function FoodMap({ restaurants }: Props) {
           onClick={() => setSelected(null)}
         >
           <div
-            className="w-full max-w-md rounded-2xl bg-bg-card shadow-2xl overflow-hidden"
+            className="w-full max-w-md overflow-hidden rounded-2xl border border-[#1A2238] bg-[#0B1020] shadow-[0_24px_60px_rgba(0,0,0,0.55)]"
             onClick={(e) => e.stopPropagation()}
           >
             {selected.thumbnail && (
@@ -304,27 +304,27 @@ export function FoodMap({ restaurants }: Props) {
             <div className="p-4">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <h3 className="text-base font-bold text-text-primary">{selected.title}</h3>
-                  <p className="mt-0.5 text-xs text-text-secondary">
+                  <h3 className="text-base font-bold text-[#F6F8FF]">{selected.title}</h3>
+                  <p className="mt-0.5 text-xs text-[#93A0C4]">
                     {selected.region}{selected.menu && ` · ${selected.menu}`}
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setSelected(null)}
-                  className="rounded-full bg-bg-secondary p-1.5 text-text-secondary hover:bg-bg-primary"
+                  className="rounded-full border border-white/10 bg-white/5 p-1.5 text-[#93A0C4] hover:text-white"
                 >
                   ✕
                 </button>
               </div>
               {selected.shortDescription && (
-                <p className="mt-3 text-xs leading-relaxed text-text-secondary">
+                <p className="mt-3 text-xs leading-relaxed text-[#93A0C4]">
                   {selected.shortDescription}
                 </p>
               )}
               <Link
                 href={`/food/${selected.id}`}
-                className="mt-4 block rounded-full bg-brand-orange py-2 text-center text-xs font-bold text-white hover:bg-brand-orange/90 transition-colors"
+                className="mt-4 block rounded-full bg-[#F6F8FF] py-2 text-center text-xs font-bold text-[#03050A] transition-colors hover:bg-white"
               >
                 자세히 보기 →
               </Link>
