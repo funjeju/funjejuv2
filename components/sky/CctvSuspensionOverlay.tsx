@@ -45,9 +45,10 @@ export function CctvSuspensionOverlay() {
 
         <div className="mt-5 space-y-3 text-[14px] leading-[1.68] text-[#334155] sm:text-[14.5px]">
           <p>
-            제주특별자치도 재난안전대책본부(
-            <strong className="font-bold text-[#0f172a]">064-710-3671</strong>
-            ) 측의 중단 요청 전화를 받고, 우선 PC·모바일 전체 CCTV 화면을 임시
+            <strong>2026년 12월 22일 오전 9:04</strong>, 제주특별자치도
+            자연재난과 상황경보팀(
+            <strong className="font-bold text-[#0f172a]">064-710-3652</strong>
+            ) 측의 중단 요청 전화를 받고 우선 PC·모바일 전체 CCTV 화면을 임시
             중단했습니다.
           </p>
           <p>
@@ -80,7 +81,7 @@ export function CctvSuspensionOverlay() {
         </div>
 
         <p className="mt-5 text-[12px] text-[#94a3b8]">
-          제주특별자치도 재난안전대책본부 대표전화 · 064-710-3671
+          수신 확인: 064-710-3652 (2026.12.22 오전 9:04)
         </p>
       </div>
     </div>
