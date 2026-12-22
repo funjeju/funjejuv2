@@ -8,7 +8,7 @@ export async function GET() {
       error: "suspended",
       message:
         "제주 실시간 CCTV 서비스가 「도지사에게 바란다」 공식 문의 결과 확인 전까지 임시 중단되었습니다.",
-      contact: "064-710-3671",
+      contact: "064-710-3652",
     },
     { status: 503 }
   );
