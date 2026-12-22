@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CctvSuspensionOverlay } from "@/components/sky/CctvSuspensionOverlay";
 
 export const metadata: Metadata = {
   title: "제주 실시간 CCTV 40곳 - 라이브캠 전체보기",
@@ -30,6 +31,11 @@ export const metadata: Metadata = {
   ],
 };
 
-export default function CctvLayout({ children }: { children: React.ReactNode }) {
-  return <>{children}</>;
+export default function CctvLayout() {
+  return (
+    <>
+      <main className="min-h-screen bg-[#0b1220]" aria-hidden="true" />
+      <CctvSuspensionOverlay />
+    </>
+  );
 }
