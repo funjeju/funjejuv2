@@ -1,5 +1,6 @@
 import "server-only";
 import { loadAllRestaurants, stripHtml } from "@/lib/restaurants";
+import { isHiddenFoodId } from "@/constants/hidden-food";
 
 const PROJECT_ID = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID!;
 const API_KEY    = process.env.NEXT_PUBLIC_FIREBASE_API_KEY!;
@@ -90,7 +91,7 @@ export async function loadAllChatRestaurants(): Promise<ChatRestaurant[]> {
     getHidden(),
   ]);
   const jsonItems: ChatRestaurant[] = jsonAll
-    .filter((r) => !hidden.has(r.id))
+    .filter((r) => !isHiddenFoodId(r.id) && !hidden.has(r.id))
     .map((r) => ({
       id:        r.id,
       thumbnail: r.images?.[0] ? `/restaurant-images/${r.images[0]}` : null,
@@ -105,7 +106,7 @@ export async function loadAllChatRestaurants(): Promise<ChatRestaurant[]> {
       lng:       r.lng && !isNaN(Number(r.lng)) ? Number(r.lng) : undefined,
       source:    "json",
     }));
-  return [...fsNew, ...jsonItems];
+  return [...fsNew.filter((x) => !isHiddenFoodId(x.id) && !hidden.has(x.id)), ...jsonItems];
 }
 
 // 거리 계산 (Haversine 근사 — 제주 규모에선 충분히 정확)

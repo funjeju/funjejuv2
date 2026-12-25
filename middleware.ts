@@ -1,5 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { SKY_ONLY_PUBLIC, isSkyPublicPath } from "@/constants/public-mode";
+import { isHiddenFoodId } from "@/constants/hidden-food";
+
+function safeDecode(s: string): string {
+  try {
+    return decodeURIComponent(s);
+  } catch {
+    return s;
+  }
+}
 
 export function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
@@ -12,6 +21,14 @@ export function middleware(req: NextRequest) {
       const loginUrl = new URL("/admin/login", req.url);
       return NextResponse.redirect(loginUrl);
     }
+  }
+
+  // 비노출 도민맛집 상세 — 페이지는 notFound()로 비노출 처리하고, 응답 헤더에도 noindex를 붙인다.
+  const hiddenFoodMatch = /^\/food\/([^/]+)\/?$/.exec(pathname);
+  if (hiddenFoodMatch && isHiddenFoodId(safeDecode(hiddenFoodMatch[1]))) {
+    const res = NextResponse.next();
+    res.headers.set("X-Robots-Tag", "noindex, nofollow");
+    return res;
   }
 
   // CCTV 전용 공개 모드 — 별자리(/)·홍보 랜딩·영상 새 창 외의 공개 화면은 / 로 (임시 307, 페이지는 지우지 않음)

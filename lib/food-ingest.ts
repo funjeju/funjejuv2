@@ -1,6 +1,6 @@
 import "server-only";
 import { getAdminDb } from "@/lib/firebase-admin";
-import { loadAllRestaurants } from "@/lib/restaurants";
+import { loadAllRestaurantsIncludingHidden } from "@/lib/restaurants";
 import { generateJSON } from "@/lib/biz/gemini";
 import { fetchVisitjejuFoods, type VisitjejuFood } from "@/lib/visitjeju-food";
 
@@ -35,7 +35,7 @@ async function saveState(s: IngestState): Promise<void> {
 async function existingTitles(): Promise<Set<string>> {
   const db = getAdminDb();
   const [json, fsSnap] = await Promise.all([
-    loadAllRestaurants(),
+    loadAllRestaurantsIncludingHidden(),
     db.collection("restaurants").get(),
   ]);
   const set = new Set<string>();

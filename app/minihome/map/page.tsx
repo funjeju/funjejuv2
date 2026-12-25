@@ -3,6 +3,7 @@ import Link from "next/link";
 import { JejuMap } from "@/components/biz/minihompy/JejuMap";
 import cctvRaw from "@/locations.json";
 import foodRaw from "@/data/domin_food.json";
+import { isHiddenFoodId } from "@/constants/hidden-food";
 
 export const metadata: Metadata = {
   title: "제주 미니홈피 지도 🎈 | 펀제주",
@@ -22,7 +23,7 @@ const CCTV = (cctvRaw as RawCctv[])
   .map((c) => ({ id: c.id, name: c.formal || c.short || c.id, lat: Number(c.lat), lng: Number(c.lng) }));
 
 const FOOD = (foodRaw as RawFood[])
-  .filter((f) => f.lat && f.lng)
+  .filter((f) => f.lat && f.lng && !isHiddenFoodId(f.id))
   .map((f) => ({ id: f.id, title: f.title || "", lat: Number(f.lat), lng: Number(f.lng), address: f.address || "", img: f.images?.[0] || "", summary: summarize(f.content), menu: f.menu || "" }));
 
 /** 제주 OSM 지도 + 레이어(미니홈피 깃발·CCTV·도민맛집·내 스팟) + 모달→더보기. */

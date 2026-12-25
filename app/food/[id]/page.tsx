@@ -17,6 +17,7 @@ import { SkyHeader } from "@/components/sky/SkyHeader";
 import { SkyFooter } from "@/components/sky/SkyFooter";
 import { SkyFonts } from "@/components/sky/SkyFonts";
 import { SKY_ONLY_PUBLIC } from "@/constants/public-mode";
+import { isHiddenFoodId } from "@/constants/hidden-food";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -36,6 +37,7 @@ export const revalidate = false;
 // 동적 SEO 메타데이터
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
+  if (isHiddenFoodId(id)) return { title: "맛집 정보 없음 | FunJeju", robots: { index: false, follow: false } };
   const r = await getRestaurant(id);
   if (!r) return { title: "맛집 정보 없음 | FunJeju" };
 
@@ -77,6 +79,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function FoodDetailPage({ params }: Props) {
   const { id } = await params;
+  if (isHiddenFoodId(id)) notFound();
   const r = await getRestaurant(id);
   if (!r) notFound();
 
