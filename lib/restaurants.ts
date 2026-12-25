@@ -2,17 +2,24 @@ import "server-only";
 import { readFile } from "fs/promises";
 import path from "path";
 import type { Restaurant, RestaurantSummary } from "@/types/restaurant";
+import { isHiddenFoodId } from "@/constants/hidden-food";
 
-let cache: Restaurant[] | null = null;
+let rawCache: Restaurant[] | null = null;
 
-/** restaurants.json 전체 로드 (서버에서만 캐시) */
-export async function loadAllRestaurants(): Promise<Restaurant[]> {
-  if (cache) return cache;
+/** 원본 JSON 전체 로드 (비노출 ID 포함 · 서버 내부용: 적재 중복 검사 등) */
+export async function loadAllRestaurantsIncludingHidden(): Promise<Restaurant[]> {
+  if (rawCache) return rawCache;
   // domin_food.json: address + lat/lng 포함된 신버전 (구버전 restaurants.json은 좌표 X)
   const filePath = path.join(process.cwd(), "data", "domin_food.json");
   const raw = await readFile(filePath, "utf-8");
-  cache = JSON.parse(raw) as Restaurant[];
-  return cache;
+  rawCache = JSON.parse(raw) as Restaurant[];
+  return rawCache;
+}
+
+/** 공개 목록 전체 로드 (숨김 대상 HIDDEN_FOOD_IDS 제외 · 서버에서만 캐시) */
+export async function loadAllRestaurants(): Promise<Restaurant[]> {
+  const all = await loadAllRestaurantsIncludingHidden();
+  return all.filter((r) => !isHiddenFoodId(r.id));
 }
 
 /**
@@ -42,7 +49,7 @@ export async function loadContentRestaurants(): Promise<Restaurant[]> {
         lng: typeof f.lng === "number" ? (f.lng as number) : undefined,
       };
     });
-    return [...json, ...fsList];
+    return [...json, ...fsList.filter((r) => !isHiddenFoodId(r.id))];
   } catch {
     return json; // Firestore 실패 시 JSON만
   }
@@ -98,6 +105,7 @@ export async function loadRestaurantSummaries(): Promise<RestaurantSummary[]> {
 
 /** 단일 조회 — JSON 589 + Firestore 신규(비짓제주 적재·어드민 추가) 폴백 */
 export async function getRestaurant(id: string): Promise<Restaurant | null> {
+  if (isHiddenFoodId(id)) return null;
   const all = await loadAllRestaurants();
   const found = all.find((r) => r.id === id);
   if (found) return found;

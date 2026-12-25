@@ -1,6 +1,7 @@
 import { JejuMap } from "@/components/biz/minihompy/JejuMap";
 import cctvRaw from "@/locations.json";
 import foodRaw from "@/data/domin_food.json";
+import { isHiddenFoodId } from "@/constants/hidden-food";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +16,7 @@ const CCTV = (cctvRaw as RawCctv[])
   .map((c) => ({ id: c.id, name: c.formal || c.short || c.id, lat: Number(c.lat), lng: Number(c.lng) }));
 
 const FOOD = (foodRaw as RawFood[])
-  .filter((f) => f.lat && f.lng)
+  .filter((f) => f.lat && f.lng && !isHiddenFoodId(f.id))
   .map((f) => ({ id: f.id, title: f.title || "", lat: Number(f.lat), lng: Number(f.lng), address: f.address || "", img: f.images?.[0] || "", summary: summarize(f.content), menu: f.menu || "" }));
 
 /** 어드민 — 제주 지도 테스트(런칭 전 레이어·모달 점검용). */

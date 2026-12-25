@@ -1,5 +1,6 @@
 import "server-only";
 import { loadAllRestaurants, stripHtml } from "@/lib/restaurants";
+import { isHiddenFoodId } from "@/constants/hidden-food";
 import type { RestaurantSummary } from "@/types/restaurant";
 
 const PROJECT_ID = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID!;
@@ -79,8 +80,9 @@ export async function loadMergedRestaurants(): Promise<RestaurantSummary[]> {
       lng: r.lng,
     }));
 
-  // 신규를 위로 (최신순)
-  return [...newRestaurants, ...jsonSummaries];
+  // 신규를 위로 (최신순) — 비노출 ID는 신규 목록에서도 제외
+  const visibleNew = newRestaurants.filter((r) => !isHiddenFoodId(r.id) && !hiddenIds.has(r.id));
+  return [...visibleNew, ...jsonSummaries];
 }
 
 /** 합쳐진 필터 옵션 */
