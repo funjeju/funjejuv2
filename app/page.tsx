@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { SKY_ONLY_PUBLIC } from "@/constants/public-mode";
-import { SkyHome } from "@/components/sky/SkyHome";
 import { SkyFonts } from "@/components/sky/SkyFonts";
 import { CctvSuspensionOverlay } from "@/components/sky/CctvSuspensionOverlay";
 import LegacyHomePage from "@/components/legacy/LegacyHomePage";
@@ -32,7 +31,7 @@ export default function HomePage() {
   return (
     <>
       <SkyFonts />
-      <SkyHome />
+      <main className="min-h-screen bg-[#0b1220]" aria-hidden="true" />
       <CctvSuspensionOverlay />
     </>
   );
