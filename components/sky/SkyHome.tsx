@@ -47,7 +47,6 @@ export function SkyHome() {
   const bg = useMemo(() => makeBackgroundStars(150), []);
   const focus = focusId ? SKY_CAMERAS.find((c) => c.id === focusId) ?? null : null;
   const cards = SKY_CAMERAS.filter((c) => inFilter(c, filter));
-  const count = (f: Filter) => SKY_CAMERAS.filter((c) => inFilter(c, f)).length;
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setFocusId(null); };
@@ -250,9 +249,9 @@ export function SkyHome() {
         </div>
 
         <div className="mx-auto hidden w-full max-w-[1328px] flex-wrap gap-5 text-[11px] tracking-[0.08em] text-[#93A0C4] sm:flex">
-          <Legend color="#EAF2FF" glow="rgba(150,190,255,0.8)" text={`해안 · 포구 ${SKY_CAMERAS.filter((c) => c.group === "J" || c.group === "S").length}`} />
-          <Legend color="#FFF1D6" glow="rgba(255,210,140,0.8)" text="한라산 5" />
-          <Legend color="#FFE1A0" glow="rgba(255,190,90,0.8)" text="공항 1" />
+          <Legend color="#EAF2FF" glow="rgba(150,190,255,0.8)" text="해안 · 포구" />
+          <Legend color="#FFF1D6" glow="rgba(255,210,140,0.8)" text="한라산" />
+          <Legend color="#FFE1A0" glow="rgba(255,190,90,0.8)" text="공항" />
           <span className="text-[#6F7BA0]">별에 마우스를 올리면 미리보기, 누르면 새 창 · 빈 곳을 누르거나 ESC로 닫기</span>
         </div>
 
@@ -291,7 +290,7 @@ export function SkyHome() {
                   onClick={() => setFilter(f.key)}
                   className={`h-11 rounded-full border px-5 text-sm font-medium ${on ? "border-[#F6F8FF] bg-[#F6F8FF] text-[#03050A]" : "border-[#2A3350] text-[#C3CEEE] hover:border-[#4A5578]"}`}
                 >
-                  {f.label} {count(f.key)}
+                  {f.label}
                 </button>
               );
             })}
