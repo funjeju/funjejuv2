@@ -111,7 +111,7 @@ export function SkyHome() {
         <div className="row-start-1 flex min-w-0 flex-col gap-2 self-center md:gap-3 xl:col-start-1 xl:row-start-1 xl:gap-5">
           <p className="sky-mono text-xs tracking-[0.32em] text-[#8FB4FF]">33.38°N · 126.53°E · LIVE</p>
           <h1 className="sky-serif whitespace-nowrap break-keep text-[clamp(22px,7.2vw,28px)] font-extrabold leading-[1.15] tracking-[-0.02em] text-[#F6F8FF] sm:text-4xl md:whitespace-normal md:text-[64px] md:leading-[1.08] xl:text-[84px]">
-            제주를 비추는<br className="hidden md:inline" /> {SKY_CAMERAS.length}개의 별.
+            제주를 비추는<br className="hidden md:inline" /> 별.
           </h1>
           <p className="max-w-[520px] text-sm leading-[1.55] text-[#B7C2E2] sm:text-base sm:leading-[1.8] md:text-[17px]">
             별 하나가 카메라 하나입니다. 별을 누르면 지금 그 바다와 하늘이 새 창에 뜹니다.
