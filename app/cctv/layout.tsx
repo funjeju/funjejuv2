@@ -31,10 +31,10 @@ export const metadata: Metadata = {
   ],
 };
 
-export default function CctvLayout() {
+export default function CctvLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
-      <main className="min-h-screen bg-[#0b1220]" aria-hidden="true" />
+      {children}
       <CctvSuspensionOverlay />
     </>
   );
