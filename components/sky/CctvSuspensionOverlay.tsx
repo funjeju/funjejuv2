@@ -1,110 +1,88 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-
-/** 「다시 보지 않기」 — 이 브라우저에 영구 저장(기존 팝업과 충돌하지 않는 새 키) */
-const DISMISS_KEY = "funjeju_cctv_notice_v2_dismissed";
-/** 「닫기」 — 이번 세션(탭)에서만 다시 안 뜨게 */
-const SESSION_KEY = "funjeju_cctv_notice_v2_closed";
+import { useEffect } from "react";
 
 export function CctvSuspensionOverlay() {
-  // 첫 SSR 에서는 그리지 않고, 마운트 후 저장값을 확인해 띄운다(닫은 사람에게 깜빡임 없음).
-  const [open, setOpen] = useState(false);
-
-  const closeNow = useCallback(() => {
-    try {
-      sessionStorage.setItem(SESSION_KEY, "1");
-    } catch {
-      /* 저장소 접근 불가 환경은 무시 */
-    }
-    setOpen(false);
-  }, []);
-
-  const dismissForever = useCallback(() => {
-    try {
-      localStorage.setItem(DISMISS_KEY, "1");
-    } catch {
-      /* 저장소 접근 불가 환경은 무시 */
-    }
-    setOpen(false);
-  }, []);
-
   useEffect(() => {
-    try {
-      if (localStorage.getItem(DISMISS_KEY) === "1") return;
-      if (sessionStorage.getItem(SESSION_KEY) === "1") return;
-    } catch {
-      // 저장소 접근 불가 환경에서도 팝업은 그대로 표시
-    }
-    setOpen(true);
-  }, []);
-
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") closeNow();
+    const prevOverflow = document.body.style.overflow;
+    const prevTouchAction = document.body.style.touchAction;
+    document.body.style.overflow = "hidden";
+    document.body.style.touchAction = "none";
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.body.style.touchAction = prevTouchAction;
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, closeNow]);
-
-  if (!open) return null;
+  }, []);
 
   return (
     <div
-      className="sky-root fixed inset-0 z-[99999] flex items-center justify-center bg-[#03050A]/75 p-4 backdrop-blur-sm"
-      onClick={closeNow}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="cctv-suspension-title"
+      className="fixed inset-0 z-[99999] flex items-center justify-center bg-[#0b1220]/80 p-4 backdrop-blur-md select-none"
+      onClick={(e) => e.stopPropagation()}
+      onTouchMove={(e) => e.preventDefault()}
     >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label="안내"
-        className="relative max-h-[calc(100dvh-2rem)] w-full max-w-[400px] overflow-y-auto rounded-2xl border border-[#24304D] bg-[#0B1220] px-5 pb-4 pt-5 text-left shadow-[0_24px_64px_rgba(0,0,0,0.55)] sm:px-6 sm:pb-5 sm:pt-6"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <button
-          type="button"
-          onClick={closeNow}
-          aria-label="닫기"
-          className="absolute right-2.5 top-2.5 flex h-8 w-8 items-center justify-center rounded-full text-[#93A0C4] transition-colors hover:bg-white/5 hover:text-white"
+      <div className="w-full max-w-[440px] rounded-3xl bg-white px-6 py-8 text-center shadow-[0_24px_64px_rgba(0,0,0,0.45)] sm:px-8 sm:py-9">
+        <div className="mx-auto mb-5 inline-flex items-center gap-2 rounded-full bg-[#fef3c7] px-3.5 py-1.5 text-[13px] font-bold text-[#92400e]">
+          <span
+            aria-hidden="true"
+            className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-[#d97706] text-[9px] font-black text-white"
+          >
+            II
+          </span>
+          임시 중단 안내
+        </div>
+
+        <h1
+          id="cctv-suspension-title"
+          className="text-[22px] font-extrabold leading-[1.35] tracking-[-0.03em] text-[#0f172a] sm:text-[24px]"
         >
-          <svg aria-hidden="true" width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.8">
-            <path d="M2 2l10 10M12 2L2 12" />
-          </svg>
-        </button>
+          제주 실시간 CCTV 서비스를
+          <br />
+          잠시 중단합니다
+        </h1>
 
-        <div className="space-y-3 pr-5 text-[13.5px] leading-[1.75] text-[#C3CEEE] sm:text-[14px]">
+        <div className="mt-5 space-y-3 text-[14px] leading-[1.68] text-[#334155] sm:text-[14.5px]">
           <p>
-            제주도에서{" "}
-            <strong className="font-semibold text-[#F6F8FF]">
-              &quot;보안 강화가 우선이고, 현재 법적 조치 계획은 없다&quot;
-            </strong>
-            는 답변(10893번)을 받았습니다.
+            <strong>2026년 12월 22일 오전 9:04</strong>, 제주특별자치도
+            자연재난과 상황경보팀(
+            <strong className="font-bold text-[#0f172a]">064-710-3652</strong>
+            ) 측의 중단 요청 전화를 받고 우선 PC·모바일 전체 CCTV 화면을 임시
+            중단했습니다.
           </p>
-          <p>혹시 법적 조치하시기 전에 연락 한 번만 다시 주세요~~ 너무 무섭게 하지 마시구요. 😅</p>
-          <p>부디 시스템 어여 보완돼서 많은 분들이 더 편하게 보시고, 펀제주가 진짜 없어져도 될 날이 빨리 오길 바랍니다.</p>
+          <p>
+            공공의 목적에 맞게 도청 홈페이지에서도 대중에게 공개 중인 재난감시
+            영상을 더 많은 도민과 방문객이 함께 보고 살피면 좋을 텐데, 막는
+            이유를 확인하기 어렵습니다.
+          </p>
+          <p>
+            이에{" "}
+            <strong className="font-bold text-[#0f172a]">
+              「도지사에게 바란다」
+            </strong>
+            를 통해 공식 문의를 진행하고, 답변 결과에 따라 향후 공개 여부를
+            결정하겠습니다.
+          </p>
         </div>
 
-        <p className="mt-3 text-[11.5px] leading-[1.6] text-[#7C89AC]">
-          ※ 영상의 출처는 제주특별자치도·제주시·서귀포시 재난안전대책본부입니다.
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-1.5 rounded-2xl bg-[#f8fafc] px-3 py-3 text-[11.5px] font-medium text-[#64748b] sm:gap-2 sm:text-[12px]">
+          <span>중단 요청 전화 접수</span>
+          <span aria-hidden="true" className="text-[#94a3b8]">
+            →
+          </span>
+          <span className="font-bold text-[#0f172a]">
+            도지사에게 바란다 문의
+          </span>
+          <span aria-hidden="true" className="text-[#94a3b8]">
+            →
+          </span>
+          <span>결과에 따라 결정</span>
+        </div>
+
+        <p className="mt-5 text-[12px] text-[#94a3b8]">
+          수신 확인: 064-710-3652 (2026.12.22 오전 9:04)
         </p>
-
-        <div className="mt-4 flex items-center justify-end gap-2">
-          <button
-            type="button"
-            onClick={dismissForever}
-            className="h-9 rounded-full border border-[#2A3350] px-4 text-[13px] font-medium text-[#C3CEEE] transition-colors hover:border-[#4A5578] hover:text-white"
-          >
-            다시 보지 않기
-          </button>
-          <button
-            type="button"
-            onClick={closeNow}
-            className="h-9 rounded-full bg-[#8FB4FF] px-5 text-[13px] font-bold text-[#061020] transition-colors hover:bg-[#A9C5FF]"
-          >
-            닫기
-          </button>
-        </div>
       </div>
     </div>
   );
