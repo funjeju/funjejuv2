@@ -25,7 +25,6 @@ const LIVE_CASE_URL = "https://www.youtube.com/watch?v=bc2Icv1PVVI";
 const STATS = [
   { value: "1.19만", label: "펀제주 유튜브 구독자" },
   { value: "346", label: "채널에 쌓인 제주 영상" },
-  { value: "53", label: "funjeju.com 실시간 카메라" },
   { value: "언론", label: "태풍 힌남노 중계 영상을 채널A 등 주요 언론에 제공" },
 ];
 

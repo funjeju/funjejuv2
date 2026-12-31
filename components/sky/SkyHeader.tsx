@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { SKY_CAMERAS } from "@/lib/sky/cameras";
 import { mungHomeUrl } from "@/lib/sky/mung";
 
 /** 별자리 공통 상단 헤더 — 메인(/)·도민맛집(/food)·틀린그림찾기(/game/spot)가 같은 메뉴를 쓴다. */
@@ -78,7 +77,7 @@ export function SkyHeader({ active, home = false }: Props) {
       </nav>
       <div className="sky-mono hidden items-center gap-2.5 text-xs tracking-[0.14em] text-[#93A0C4] lg:flex">
         <span className="sky-pulse h-2 w-2 rounded-full bg-[#7CF0C8]" />
-        {SKY_CAMERAS.length} CAMERAS ON AIR
+        ON AIR
       </div>
     </header>
   );
