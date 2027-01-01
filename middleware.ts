@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { SKY_ONLY_PUBLIC, isSkyPublicPath } from "@/constants/public-mode";
 import { isHiddenFoodId } from "@/constants/hidden-food";
+import { findSkyCamera } from "@/lib/sky/cameras";
+import { officialUrlFor } from "@/lib/sky/official";
 
 function safeDecode(s: string): string {
   try {
@@ -29,6 +31,20 @@ export function middleware(req: NextRequest) {
     const res = NextResponse.next();
     res.headers.set("X-Robots-Tag", "noindex, nofollow");
     return res;
+  }
+
+  // 옛 영상 새 창 주소(/watch/{id}) — 2027-01-01 링크 허브 전환으로 영상 재생을 종료했다.
+  // 들어오는 즉시 해당 지점 운영 기관의 공식 원본 페이지로 보낸다(307). 모르는 id는 공식 링크 목록으로.
+  if (SKY_ONLY_PUBLIC) {
+    const watchMatch = /^\/watch\/([^/]+)\/?$/.exec(pathname);
+    if (watchMatch) {
+      const cam = findSkyCamera(safeDecode(watchMatch[1]));
+      return NextResponse.redirect(cam ? officialUrlFor(cam) : new URL("/cctv", req.url));
+    }
+    // 옛 4분할 멀티뷰도 공식 링크 목록으로.
+    if (pathname === "/cctv/multiview" || pathname.startsWith("/cctv/multiview/")) {
+      return NextResponse.redirect(new URL("/cctv", req.url));
+    }
   }
 
   // CCTV 전용 공개 모드 — 별자리(/)·홍보 랜딩·영상 새 창 외의 공개 화면은 / 로 (임시 307, 페이지는 지우지 않음)

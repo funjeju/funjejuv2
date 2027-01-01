@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
+import { SKY_ONLY_PUBLIC } from "@/constants/public-mode";
 
 export const runtime = "nodejs";
 
@@ -8,8 +9,16 @@ export const runtime = "nodejs";
  * 응답: { [cctvId]: originUrl } — active CCTV만 반환
  *
  * 인증: ?secret=ADMIN_SECRET 쿼리 파라미터 또는 admin_auth 쿠키
+ *
+ * 2027-01-01 전환: 공개 화면이 공식 원본 링크 허브로 바뀌어 영상 프록시 설정을 내려 주지 않는다(410).
  */
 export async function GET(req: NextRequest) {
+  if (SKY_ONLY_PUBLIC) {
+    return NextResponse.json(
+      { error: "disabled", message: "영상 프록시 설정 제공이 종료되었습니다. 펀제주는 공식 원본 링크만 안내합니다." },
+      { status: 410 }
+    );
+  }
   const adminSecret = process.env.ADMIN_SECRET;
   const querySecret = req.nextUrl.searchParams.get("secret");
   const cookieStore = await cookies();

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { JEJU_OUTLINE, JEJU_VIEWBOX } from "@/lib/sky/outline";
 import { SkyFonts } from "@/components/sky/SkyFonts";
 import { PROMO_CONTACT, PROMO_MAILTO } from "@/lib/sky/contact";
+import { SKY_CAMERAS } from "@/lib/sky/cameras";
 
 export const metadata: Metadata = {
   title: { absolute: "CCTV 설치하고 우리 업소 홍보하기 | 펀제주" },
@@ -25,7 +26,7 @@ const LIVE_CASE_URL = "https://www.youtube.com/watch?v=bc2Icv1PVVI";
 const STATS = [
   { value: "1.19만", label: "펀제주 유튜브 구독자" },
   { value: "346", label: "채널에 쌓인 제주 영상" },
-  { value: "53", label: "funjeju.com 실시간 카메라" },
+  { value: String(SKY_CAMERAS.length), label: "공식 CCTV 원본 페이지로 잇는 제주 지점" },
   { value: "언론", label: "태풍 힌남노 중계 영상을 채널A 등 주요 언론에 제공" },
 ];
 
@@ -94,7 +95,7 @@ export default function PromoPage() {
           />
           <div className="relative flex max-w-[760px] flex-col gap-7 px-5 pb-28 pt-40 md:px-14">
             <span className="sky-mono flex items-center gap-2 self-start rounded-full border border-white/15 bg-[rgba(3,5,10,0.55)] px-3 py-1.5 text-[11px] tracking-[0.18em]">
-              <span className="sky-pulse h-[7px] w-[7px] rounded-full bg-[#7CF0C8]" />LIVE · 우도 하늘, 펀제주 CCTV
+              <span className="sky-pulse h-[7px] w-[7px] rounded-full bg-[#8FB4FF]" />공식 링크 안내 · 우도 하늘
             </span>
             <h1 className="sky-serif text-[56px] font-extrabold leading-[1.06] tracking-[-0.02em] text-white md:text-[92px]">
               뷰맛집은<br />쉬지 않습니다.
@@ -107,7 +108,7 @@ export default function PromoPage() {
                 설치 상담 신청하기 <Arrow />
               </a>
               <a href={LIVE_CASE_URL} className="inline-flex h-16 items-center rounded-full border border-white/40 px-6 text-base text-white">
-                실제 송출 화면 보기
+                유튜브 라이브 사례 보기 ↗
               </a>
             </div>
             <a href={PROMO_MAILTO} className="flex items-center gap-3 self-start rounded-2xl border border-[rgba(255,214,140,0.35)] bg-[rgba(3,5,10,0.55)] px-5 py-3.5">
@@ -119,6 +120,12 @@ export default function PromoPage() {
             </a>
           </div>
         </section>
+
+        {/* 공식 원본 링크 전환 안내 — 펀제주는 직접 영상 재생을 중단하고 공식 링크만 안내한다 */}
+        <div className="relative z-10 border-y border-[#1A2238] bg-[#070B16] px-5 py-3 text-center text-[12.5px] leading-[1.6] text-[#93A0C4] md:px-14">
+          현재 펀제주는 제주도·제주시·서귀포시 공식 안내에 따라 직접 영상 재생을 중단하고 공식 원본 링크만 안내합니다.{" "}
+          <Link href="/cctv" className="font-bold text-[#A9C0FF] underline hover:text-white">공식 링크 목록 보기 ↗</Link>
+        </div>
 
         {/* STATS */}
         <section aria-label="펀제주 실적" className="px-5 pb-24 pt-10 md:px-14">
@@ -174,7 +181,7 @@ export default function PromoPage() {
                 <>
                   <Image src="/sky/promo/incafe-onthebeach.jpg" alt="펀제주 유튜브로 송출 중인 카페 앞 바다" fill sizes="(max-width: 1000px) 100vw, 33vw" className="object-cover" />
                   <span className="sky-mono absolute left-3.5 top-3.5 flex items-center gap-1.5 rounded-full bg-[rgba(3,5,10,0.7)] px-2.5 py-1 text-[10px] tracking-[0.16em]">
-                    <span className="sky-pulse h-1.5 w-1.5 rounded-full bg-[#FF5A5A]" />ON AIR 24/7
+                    <span className="sky-pulse h-1.5 w-1.5 rounded-full bg-[#8FB4FF]" />유튜브 라이브 사례
                   </span>
                 </>
               }
@@ -265,7 +272,7 @@ export default function PromoPage() {
               <p className="text-base leading-[1.85] text-[#B7C2E2]">
                 카페 앞 바다가 지금 이 순간에도 펀제주 유튜브로 나가고 있습니다. 날씨가 궁금한 여행자가 화면을 켤 때마다 가게 이름을 함께 봅니다.
               </p>
-              <a href={LIVE_CASE_URL} className="inline-flex h-12 items-center self-start rounded-full border border-[#A9C0FF] px-5 text-sm">라이브 보러 가기 ↗</a>
+              <a href={LIVE_CASE_URL} className="inline-flex h-12 items-center self-start rounded-full border border-[#A9C0FF] px-5 text-sm">유튜브에서 보기 ↗</a>
             </div>
           </div>
         </section>

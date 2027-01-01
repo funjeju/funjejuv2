@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { SKY_ONLY_PUBLIC } from "@/constants/public-mode";
 
 export const runtime = "nodejs";
 
@@ -9,8 +10,16 @@ export const runtime = "nodejs";
  *  - 서버는 받았는데 클라만 실패 → cause: "network" (사용자 네트워크 문제)
  *
  * 응답: { ok: boolean, cause: "external" | "network" }
+ *
+ * 2027-01-01 전환: 영상 프록시가 종료되어 이 점검 API 도 닫혀 있다(410).
  */
 export async function GET(req: NextRequest) {
+  if (SKY_ONLY_PUBLIC) {
+    return NextResponse.json(
+      { error: "disabled", message: "CCTV 재생·프록시가 종료되었습니다." },
+      { status: 410 }
+    );
+  }
   const id = req.nextUrl.searchParams.get("id");
   if (!id) return NextResponse.json({ error: "id required" }, { status: 400 });
 
