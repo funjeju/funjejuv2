@@ -45,6 +45,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const spotDate = new Date("2026-12-22T00:00:00.000Z");
     return [
       { url: BASE, lastModified: skyDate, changeFrequency: "always", priority: 1.0 },
+      // 공식 원본 링크 목록(2027-01-01 링크 허브 전환)
+      { url: `${BASE}/cctv`, lastModified: skyDate, changeFrequency: "weekly", priority: 0.9 },
       // 카메라별 페이지 — 예전에 색인된 /cctv/{id} 주소 그대로
       ...SKY_CAMERAS.map((c) => ({ url: `${BASE}/cctv/${c.id}`, lastModified: skyDate, changeFrequency: "daily" as const, priority: 0.8 })),
       { url: `${BASE}/promo`, lastModified: new Date("2026-11-02T00:00:00.000Z"), changeFrequency: "monthly", priority: 0.5 },

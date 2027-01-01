@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { SKY_CAMERAS, skyCameraSub, type SkyCamera, type SkyGroup } from "@/lib/sky/cameras";
 import { JEJU_ISLANDS, JEJU_OUTLINE, JEJU_VIEWBOX } from "@/lib/sky/outline";
-import { openWatch } from "@/lib/sky/watch";
+import { officialHintFor, officialUrlFor, skyOperator } from "@/lib/sky/official";
 import { PROMO_CONTACT, PROMO_MAILTO } from "@/lib/sky/contact";
 import { mungHomeUrl } from "@/lib/sky/mung";
 import { SkyHeader } from "./SkyHeader";
@@ -42,6 +42,7 @@ function canHover() {
 
 export function SkyHome() {
   // 미리보기는 기본으로 띄우지 않는다. 별에 올린 동안만 보이고, 벗어나거나 빈 곳을 누르거나 ESC면 닫힌다.
+  // 2027-01-01 전환: 별·카드를 누르면 영상 재생 대신 운영 기관의 공식 원본 페이지가 새 창에서 열린다.
   const [focusId, setFocusId] = useState<string | null>(null);
   const [filter, setFilter] = useState<Filter>("all");
   const bg = useMemo(() => makeBackgroundStars(150), []);
@@ -55,11 +56,6 @@ export function SkyHome() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const onStar = (c: SkyCamera) => {
-    // 마우스 환경: 올리면 미리보기, 누르면 새 창. 터치 환경: 첫 탭은 미리보기, 같은 별 두 번째 탭에 새 창
-    if (canHover() || focusId === c.id) openWatch(c);
-    else setFocusId(c.id);
-  };
   const leaveStar = (c: SkyCamera) => {
     if (canHover()) setFocusId((cur) => (cur === c.id ? null : cur));
   };
@@ -75,7 +71,7 @@ export function SkyHome() {
       if (d < bestDist) { bestDist = d; best = c; }
     }
     if (!best || bestDist > 36) { setFocusId(null); return; }
-    if (focusId === best.id) openWatch(best);
+    if (focusId === best.id) window.open(officialUrlFor(best), "_blank", "noopener,noreferrer");
     else setFocusId(best.id);
   };
 
@@ -109,15 +105,18 @@ export function SkyHome() {
       {/* 모바일·태블릿(1열): 제목 → 별자리 지도 → 제주멍/홍보 카드 순. PC(xl, 2열): 제목 왼쪽 · 제주멍/홍보 오른쪽 → 지도 전체 폭. */}
       <section id="sky" className="relative grid grid-cols-1 gap-x-10 gap-y-4 px-5 pt-4 md:gap-y-6 md:px-14 md:pt-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,460px)] xl:gap-y-6 xl:pt-10">
         <div className="row-start-1 flex min-w-0 flex-col gap-2 self-center md:gap-3 xl:col-start-1 xl:row-start-1 xl:gap-5">
-          <p className="sky-mono text-xs tracking-[0.32em] text-[#8FB4FF]">33.38°N · 126.53°E · LIVE</p>
+          <p className="sky-mono text-xs tracking-[0.32em] text-[#8FB4FF]">33.38°N · 126.53°E · OFFICIAL LINK HUB</p>
           <h1 className="sky-serif whitespace-nowrap break-keep text-[clamp(22px,7.2vw,28px)] font-extrabold leading-[1.15] tracking-[-0.02em] text-[#F6F8FF] sm:text-4xl md:whitespace-normal md:text-[64px] md:leading-[1.08] xl:text-[84px]">
-            제주를 비추는<br className="hidden md:inline" /> {SKY_CAMERAS.length}개의 별.
+            제주 CCTV<br className="hidden md:inline" /> {SKY_CAMERAS.length}개의 별.
           </h1>
           <p className="max-w-[520px] text-sm leading-[1.55] text-[#B7C2E2] sm:text-base sm:leading-[1.8] md:text-[17px]">
-            별 하나가 카메라 하나입니다. 별을 누르면 지금 그 바다와 하늘이 새 창에 뜹니다.
+            별 하나가 카메라 지점 하나입니다. 별을 누르면 해당 기관의 공식 CCTV 페이지가 새 창에서 열립니다.
+            <span className="block pt-1 text-[13px] text-[#8E9AB8] sm:text-sm">
+              펀제주는 영상을 직접 재생·중계하지 않고, 공식 원본 링크만 안내합니다.
+            </span>
           </p>
         </div>
-          <div className="row-start-3 flex w-full flex-col gap-4 self-center xl:col-start-2 xl:row-start-1">
+        <div className="row-start-3 flex w-full flex-col gap-4 self-center xl:col-start-2 xl:row-start-1">
           {/* 제주멍 — 첫 화면에서 바로 보이는 큰 사진 카드 */}
           <a
             href={mungHomeUrl("hero")}
@@ -154,7 +153,7 @@ export function SkyHome() {
             </a>
             <span className="px-1 text-xs leading-[1.7] text-[#8E97B5]">장비와 위치는 사장님이, 365일 24시간 송출은 펀제주가 책임집니다.</span>
           </div>
-          </div>
+        </div>
 
         {/* 별자리 지도 + 범례 + 모바일 안내 — 지도는 모바일에서도 제목 바로 아래(첫 화면)에 온다 */}
         <div className="row-start-2 flex w-full flex-col gap-3 md:gap-5 xl:col-span-2 xl:row-start-2">
@@ -187,22 +186,28 @@ export function SkyHome() {
 
           {SKY_CAMERAS.map((c, i) => {
             const isFocus = c.id === focus?.id;
+            const url = officialUrlFor(c);
             // 모바일은 별을 크게, 데스크톱은 작게
             const sizeClass = c.label || isFocus ? "h-[8px] w-[8px] md:h-[5px] md:w-[5px]" : "h-[6px] w-[6px] md:h-[3.5px] md:w-[3.5px]";
             return (
               <div key={c.id}>
-                <button
-                  type="button"
-                  aria-label={`${c.name} 카메라 열기`}
+                <a
+                  href={url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`${c.name} 공식 사이트에서 열기 (새 창)`}
                   onMouseEnter={() => setFocusId(c.id)}
                   onMouseLeave={() => leaveStar(c)}
                   onFocus={() => setFocusId(c.id)}
                   onBlur={() => leaveStar(c)}
                   onClick={(e) => {
-                    // 터치에서는 지도(onMapTap)가 가장 가까운 별을 고른다. 키보드(detail 0)·마우스는 이 별을 바로 연다
-                    if (!canHover() && e.detail !== 0) return;
                     e.stopPropagation();
-                    onStar(c);
+                    // 터치: 첫 탭은 미리보기만 열고, 같은 별을 한 번 더 탭하면 공식 페이지가 새 창에서 열린다.
+                    // 키보드(detail 0)·마우스 호버 환경은 링크를 그대로 따라간다.
+                    if (!canHover() && e.detail !== 0 && focusId !== c.id) {
+                      e.preventDefault();
+                      setFocusId(c.id);
+                    }
                   }}
                   className="absolute z-[2] flex h-[22px] w-[22px] md:h-[14px] md:w-[14px] -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center"
                   style={{ left: `${c.x}%`, top: `${c.y}%` }}
@@ -214,7 +219,7 @@ export function SkyHome() {
                       animationDelay: `${((i * 0.37) % 3.4).toFixed(2)}s`, animationDuration: `${(2.6 + (i % 5) * 0.55).toFixed(2)}s`,
                     }}
                   />
-                </button>
+                </a>
                 {c.label && (
                   <span
                     className="pointer-events-none absolute hidden whitespace-nowrap text-[11px] tracking-[0.04em] text-[#C3CEEE] md:block"
@@ -253,7 +258,7 @@ export function SkyHome() {
           <Legend color="#EAF2FF" glow="rgba(150,190,255,0.8)" text={`해안 · 포구 ${SKY_CAMERAS.filter((c) => c.group === "J" || c.group === "S").length}`} />
           <Legend color="#FFF1D6" glow="rgba(255,210,140,0.8)" text="한라산 5" />
           <Legend color="#FFE1A0" glow="rgba(255,190,90,0.8)" text="공항 1" />
-          <span className="text-[#6F7BA0]">별에 마우스를 올리면 미리보기, 누르면 새 창 · 빈 곳을 누르거나 ESC로 닫기</span>
+          <span className="text-[#6F7BA0]">별에 마우스를 올리면 미리보기, 누르면 운영 기관 공식 페이지가 새 창에서 열립니다 · 빈 곳을 누르거나 ESC로 닫기</span>
         </div>
 
         {focus ? (
@@ -269,7 +274,7 @@ export function SkyHome() {
             </button>
           </div>
         ) : (
-          <p className="text-center text-xs text-[#6F7BA0] md:hidden">별을 누르면 미리보기, 한 번 더 누르면 새 창이 열립니다</p>
+          <p className="text-center text-xs text-[#6F7BA0] md:hidden">별을 누르면 미리보기, 한 번 더 누르면 공식 페이지가 새 창에서 열립니다</p>
         )}
         </div>
       </section>
@@ -277,8 +282,11 @@ export function SkyHome() {
       <section id="cams" className="relative flex flex-col gap-8 px-5 pb-24 pt-20 md:px-14 md:pt-24">
         <div className="flex flex-wrap items-end justify-between gap-5">
           <div className="flex flex-col gap-3">
-            <p className="sky-mono text-xs tracking-[0.3em] text-[#8FB4FF]">ALL CAMERAS</p>
-            <h2 className="sky-serif text-3xl font-extrabold text-[#F6F8FF] md:text-[40px]">지금 보이는 풍경</h2>
+            <p className="sky-mono text-xs tracking-[0.3em] text-[#8FB4FF]">ALL CAMERAS · OFFICIAL LINKS</p>
+            <h2 className="sky-serif text-3xl font-extrabold text-[#F6F8FF] md:text-[40px]">카메라 지점과 공식 링크</h2>
+            <p className="max-w-[620px] text-sm leading-[1.7] text-[#93A0C4] md:text-[15px]">
+              카드를 누르면 운영 기관의 공식 CCTV 페이지가 새 창에서 열립니다. 펀제주는 영상을 직접 재생·중계하지 않습니다.
+            </p>
           </div>
           <div role="group" aria-label="지역 필터" className="flex flex-wrap gap-2.5">
             {FILTERS.map((f) => {
@@ -302,20 +310,17 @@ export function SkyHome() {
           {cards.map((c, i) => (
             <a
               key={c.id}
-              href={`/cctv/${c.id}`}
-              onClick={(e) => {
-                // 평소처럼 클릭하면 영상 새 창. 링크 주소는 카메라 페이지(검색엔진이 따라가는 길), Ctrl·가운데 클릭은 그 페이지로
-                if (e.ctrlKey || e.metaKey || e.shiftKey) return;
-                e.preventDefault();
-                openWatch(c);
-              }}
-              className="group relative block overflow-hidden rounded-2xl border border-[#1A2238] bg-[#0A0F1E] text-white"
+              href={officialUrlFor(c)}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`${c.name} 공식 사이트에서 열기 (새 창)`}
+              className="group relative block overflow-hidden rounded-2xl border border-[#1A2238] bg-[#0A0F1E] text-white transition-colors hover:border-[#3A4A72]"
               style={{ aspectRatio: "16 / 10" }}
             >
               {c.thumb ? (
                 <Image
                   src={`/sky/cams/${c.id}.jpg`}
-                  alt={`${c.name} 카메라 최근 화면`}
+                  alt={`${c.name} 최근 캡처 사진`}
                   fill
                   sizes="(max-width: 640px) 100vw, (max-width: 1100px) 50vw, 25vw"
                   className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
@@ -325,7 +330,7 @@ export function SkyHome() {
                   className="sky-mono absolute inset-0 flex items-center justify-center text-[11px] tracking-[0.2em] text-[#5D6A8E]"
                   style={{ backgroundImage: "radial-gradient(circle at 30% 30%, rgba(143,180,255,0.10), transparent 60%)" }}
                 >
-                  화면 준비 중
+                  공식 페이지에서 확인
                 </div>
               )}
               <div
@@ -334,13 +339,13 @@ export function SkyHome() {
                 style={{ background: "linear-gradient(180deg, rgba(3,5,10,0.35) 0%, rgba(3,5,10,0) 30%, rgba(3,5,10,0) 50%, rgba(3,5,10,0.86) 100%)" }}
               />
               <span className="sky-mono absolute left-3.5 top-3.5 flex items-center gap-1.5 rounded-full bg-[rgba(3,5,10,0.6)] px-2.5 py-1 text-[10px] tracking-[0.14em]">
-                <span className={`h-1.5 w-1.5 rounded-full ${c.thumb ? "bg-[#7CF0C8]" : "bg-[#5D6A8E]"}`} />LIVE
+                <span className="h-1.5 w-1.5 rounded-full bg-[#8FB4FF]" />공식 링크 안내
               </span>
               <span className="sky-mono absolute right-4 top-[15px] text-[11px] tracking-[0.12em] text-white/70">{String(i + 1).padStart(2, "0")}</span>
               <div className="absolute inset-x-[18px] bottom-4 flex items-end justify-between gap-3">
                 <div className="flex flex-col gap-1">
                   <span className="sky-serif text-2xl font-extrabold leading-tight" style={{ textShadow: "0 2px 12px rgba(0,0,0,0.5)" }}>{c.name}</span>
-                  <span className="text-xs tracking-[0.04em] text-[rgba(232,238,255,0.82)]">{skyCameraSub(c)}</span>
+                  <span className="text-xs tracking-[0.04em] text-[rgba(232,238,255,0.82)]">{skyCameraSub(c)} · {skyOperator(c).short}</span>
                 </div>
                 <span className="text-xs text-[rgba(232,238,255,0.9)]">↗</span>
               </div>
@@ -350,40 +355,48 @@ export function SkyHome() {
       </section>
 
       <footer className="relative mt-auto flex flex-wrap justify-between gap-4 border-t border-[#141B2E] px-5 pb-11 pt-9 text-xs leading-[1.8] text-[#6F7BA0] md:px-14">
-        <span>영상 제공 · 제주특별자치도 · 제주시 · 서귀포시 재난안전대책본부 · 한국공항공사</span>
-        <span>펀제주 유튜브 @funjeju · 카드 사진은 각 카메라의 최근 캡처입니다</span>
+        <span>공식 링크 안내 · 제주특별자치도·제주시·서귀포시 재난안전대책본부 · 한라산국립공원 · 한국공항공사 제주국제공항</span>
+        <span>펀제주는 영상을 재생·저장하지 않습니다 · 카드 사진은 각 카메라의 최근 캡처입니다</span>
       </footer>
     </div>
   );
 }
 
 function FocusCard({ cam, preview }: { cam: SkyCamera; preview?: boolean }) {
+  const op = skyOperator(cam);
+  const url = officialUrlFor(cam);
   return (
     <>
       <div className="relative bg-[#0B1020]" style={{ aspectRatio: "16 / 9" }}>
         {cam.thumb && (
-          <Image src={`/sky/cams/${cam.id}.jpg`} alt={`${cam.name} 카메라 최근 화면`} fill sizes="288px" className="object-cover" />
+          <Image src={`/sky/cams/${cam.id}.jpg`} alt={`${cam.name} 최근 캡처 사진`} fill sizes="288px" className="object-cover" />
         )}
         <span className="sky-mono absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-[rgba(3,5,10,0.72)] px-2.5 py-1 text-[10px] tracking-[0.14em]">
-          <span className="sky-pulse h-1.5 w-1.5 rounded-full bg-[#7CF0C8]" />LIVE
+          <span className="sky-pulse h-1.5 w-1.5 rounded-full bg-[#8FB4FF]" />공식 링크 안내
         </span>
       </div>
-      <div className="flex items-center justify-between gap-3 px-4 py-3.5">
-        <div className="flex min-w-0 flex-col gap-0.5">
-          <span className="sky-serif truncate text-[19px] font-extrabold text-[#F6F8FF]">{cam.name}</span>
-          <span className="truncate text-xs text-[#93A0C4]">{skyCameraSub(cam)}</span>
+      <div className="flex flex-col gap-2 px-4 py-3.5">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex min-w-0 flex-col gap-0.5">
+            <span className="sky-serif truncate text-[19px] font-extrabold text-[#F6F8FF]">{cam.name}</span>
+            <span className="truncate text-xs text-[#93A0C4]">{skyCameraSub(cam)}</span>
+          </div>
+          {preview ? (
+            <span className="shrink-0 text-[11px] text-[#93A0C4]">클릭하면 공식 사이트 새 창 ↗</span>
+          ) : (
+            <a
+              href={url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-9 shrink-0 items-center rounded-full border border-[#A9C0FF] px-3.5 text-xs text-[#E8EEFF] hover:bg-white/5"
+            >
+              공식 사이트에서 보기 ↗
+            </a>
+          )}
         </div>
-        {preview ? (
-          <span className="shrink-0 text-[11px] text-[#93A0C4]">클릭하면 새 창 ↗</span>
-        ) : (
-          <button
-            type="button"
-            onClick={() => openWatch(cam)}
-            className="inline-flex h-9 shrink-0 items-center rounded-full border border-[#A9C0FF] px-3.5 text-xs text-[#E8EEFF] hover:bg-white/5"
-          >
-            영상 보기 ↗
-          </button>
-        )}
+        <span className="text-[11px] leading-[1.55] text-[#7F8CB0]">
+          {op.name} · {officialHintFor(cam)}
+        </span>
       </div>
     </>
   );

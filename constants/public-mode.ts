@@ -3,8 +3,8 @@ import { SKY_CAMERAS } from "@/lib/sky/cameras";
 /**
  * funjeju.com 공개 화면 모드 (2026-11-02~).
  *
- * true  → 공개 화면은 CCTV 별자리(/), 카메라별 페이지(/cctv/{id}, 옛 주소 그대로), 업소 홍보 랜딩(/promo),
- *         도민맛집(/food, /food/*), 틀린그림찾기(/game/spot, /game/spot/*), 영상 새 창(/watch/*)만 연다.
+ * true  → 공개 화면은 CCTV 별자리(/), 공식 원본 링크 목록(/cctv), 카메라별 페이지(/cctv/{id}, 옛 주소 그대로), 업소 홍보 랜딩(/promo),
+ *         도민맛집(/food, /food/*), 틀린그림찾기(/game/spot, /game/spot/*), 옛 영상 주소(/watch/* → 운영 기관 공식 페이지로 이동)만 연다.
  *         나머지 공개 경로는 middleware.ts 가 / 로 돌려보낸다(307, 임시).
  *         기존 페이지·API·데이터는 지우지 않고 그대로 둔다. 관리자(/admin)와 업소 홈페이지(/biz/*)는 계속 열린다.
  * false → 원래 펀제주 전체 화면으로 복귀(원래 홈은 components/legacy/LegacyHomePage.tsx).
@@ -32,6 +32,8 @@ export function isSkyPublicPath(pathname: string): boolean {
     pathname.startsWith("/game/spot/") ||
     pathname.startsWith("/watch/") ||
     pathname.startsWith("/biz/") ||
+    // 공식 원본 링크 목록(/cctv) — 2027-01-01 링크 허브 전환으로 공개
+    pathname === "/cctv" ||
     isSkyCameraPath(pathname)
   );
 }
@@ -47,6 +49,7 @@ export function isSkyBarePath(pathname: string): boolean {
       pathname === "/game/spot" ||
       pathname.startsWith("/game/spot/") ||
       pathname.startsWith("/watch/") ||
+      pathname === "/cctv" ||
       isSkyCameraPath(pathname))
   );
 }

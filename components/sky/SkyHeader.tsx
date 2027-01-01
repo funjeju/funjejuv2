@@ -48,7 +48,7 @@ export function SkyHeader({ active, home = false }: Props) {
       <Link href="/" className="flex items-center gap-4">
         <span className="sky-serif text-[22px] font-extrabold tracking-[0.24em] text-[#F4F6FF]">FUNJEJU</span>
         <span className="hidden h-[18px] w-px bg-[#2A3350] sm:block" />
-        <span className="hidden text-[13px] tracking-[0.08em] text-[#93A0C4] sm:inline">제주 실시간 CCTV</span>
+        <span className="hidden text-[13px] tracking-[0.08em] text-[#93A0C4] sm:inline">제주 CCTV 공식 링크 안내</span>
       </Link>
       <nav
         aria-label="주 메뉴"
@@ -77,8 +77,8 @@ export function SkyHeader({ active, home = false }: Props) {
         </a>
       </nav>
       <div className="sky-mono hidden items-center gap-2.5 text-xs tracking-[0.14em] text-[#93A0C4] lg:flex">
-        <span className="sky-pulse h-2 w-2 rounded-full bg-[#7CF0C8]" />
-        {SKY_CAMERAS.length} CAMERAS ON AIR
+        <span className="sky-pulse h-2 w-2 rounded-full bg-[#8FB4FF]" />
+        공식 링크 {SKY_CAMERAS.length}곳
       </div>
     </header>
   );

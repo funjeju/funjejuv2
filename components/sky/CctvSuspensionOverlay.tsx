@@ -1,88 +1,131 @@
 "use client";
 
-import { useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
+
+/**
+ * 공식 원본 링크 안내 팝업 (2027-01-01).
+ * - 닫기(×·버튼)는 sessionStorage — 이번 탭에서만 다시 안 뜸
+ * - 다시 보지 않기는 localStorage — 이 브라우저에 영구 저장
+ * - ESC·배경 클릭으로도 닫힘
+ * - 문구는 사용자 확정안 그대로다. 한 글자도 바꾸지 말 것.
+ */
+const DISMISS_KEY = "funjeju_cctv_linkhub_notice_v3_dismissed";
+const SESSION_KEY = "funjeju_cctv_linkhub_notice_v3_closed";
 
 export function CctvSuspensionOverlay() {
+  // 첫 SSR 에서는 그리지 않고, 마운트 후 저장값을 확인해 띄운다(닫은 사람에게 깜빡임 없음).
+  const [open, setOpen] = useState(false);
+
+  const closeNow = useCallback(() => {
+    try {
+      sessionStorage.setItem(SESSION_KEY, "1");
+    } catch {
+      /* 저장소 접근 불가 환경은 무시 */
+    }
+    setOpen(false);
+  }, []);
+
+  const dismissForever = useCallback(() => {
+    try {
+      localStorage.setItem(DISMISS_KEY, "1");
+    } catch {
+      /* 저장소 접근 불가 환경은 무시 */
+    }
+    setOpen(false);
+  }, []);
+
   useEffect(() => {
+    try {
+      if (localStorage.getItem(DISMISS_KEY) === "1") return;
+      if (sessionStorage.getItem(SESSION_KEY) === "1") return;
+    } catch {
+      // 저장소 접근 불가 환경에서도 팝업은 그대로 표시
+    }
+    setOpen(true);
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
     const prevOverflow = document.body.style.overflow;
-    const prevTouchAction = document.body.style.touchAction;
     document.body.style.overflow = "hidden";
-    document.body.style.touchAction = "none";
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") closeNow();
+    };
+    window.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = prevOverflow;
-      document.body.style.touchAction = prevTouchAction;
+      window.removeEventListener("keydown", onKey);
     };
-  }, []);
+  }, [open, closeNow]);
+
+  if (!open) return null;
 
   return (
     <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="cctv-suspension-title"
-      className="fixed inset-0 z-[99999] flex items-center justify-center bg-[#0b1220]/80 p-4 backdrop-blur-md select-none"
-      onClick={(e) => e.stopPropagation()}
-      onTouchMove={(e) => e.preventDefault()}
+      className="sky-root fixed inset-0 z-[99999] flex items-center justify-center overflow-y-auto bg-[#03050A]/80 p-4 backdrop-blur-sm"
+      onClick={closeNow}
     >
-      <div className="w-full max-w-[440px] rounded-3xl bg-white px-6 py-8 text-center shadow-[0_24px_64px_rgba(0,0,0,0.45)] sm:px-8 sm:py-9">
-        <div className="mx-auto mb-5 inline-flex items-center gap-2 rounded-full bg-[#fef3c7] px-3.5 py-1.5 text-[13px] font-bold text-[#92400e]">
-          <span
-            aria-hidden="true"
-            className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-[#d97706] text-[9px] font-black text-white"
-          >
-            II
-          </span>
-          임시 중단 안내
-        </div>
-
-        <h1
-          id="cctv-suspension-title"
-          className="text-[22px] font-extrabold leading-[1.35] tracking-[-0.03em] text-[#0f172a] sm:text-[24px]"
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="cctv-linkhub-notice-title"
+        className="relative my-auto w-full max-w-[420px] rounded-2xl border border-[#24304D] bg-[#0B1220] px-5 pb-4 pt-5 text-left shadow-[0_24px_64px_rgba(0,0,0,0.6)] sm:px-6 sm:pb-5 sm:pt-6"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <button
+          type="button"
+          onClick={closeNow}
+          aria-label="닫기"
+          className="absolute right-2.5 top-2.5 flex h-8 w-8 items-center justify-center rounded-full text-[#93A0C4] transition-colors hover:bg-white/5 hover:text-white"
         >
-          제주 실시간 CCTV 서비스를
-          <br />
-          잠시 중단합니다
-        </h1>
+          <svg aria-hidden="true" width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.8">
+            <path d="M2 2l10 10M12 2L2 12" />
+          </svg>
+        </button>
 
-        <div className="mt-5 space-y-3 text-[14px] leading-[1.68] text-[#334155] sm:text-[14.5px]">
-          <p>
-            <strong>2026년 12월 22일 오전 9:04</strong>, 제주특별자치도
-            자연재난과 상황경보팀(
-            <strong className="font-bold text-[#0f172a]">064-710-3652</strong>
-            ) 측의 중단 요청 전화를 받고 우선 PC·모바일 전체 CCTV 화면을 임시
-            중단했습니다.
-          </p>
-          <p>
-            공공의 목적에 맞게 도청 홈페이지에서도 대중에게 공개 중인 재난감시
-            영상을 더 많은 도민과 방문객이 함께 보고 살피면 좋을 텐데, 막는
-            이유를 확인하기 어렵습니다.
-          </p>
-          <p>
-            이에{" "}
-            <strong className="font-bold text-[#0f172a]">
-              「도지사에게 바란다」
-            </strong>
-            를 통해 공식 문의를 진행하고, 답변 결과에 따라 향후 공개 여부를
-            결정하겠습니다.
-          </p>
+        <div className="flex flex-col gap-3 pr-6">
+          <span className="sky-mono inline-flex w-fit items-center gap-1.5 rounded-full border border-[rgba(143,180,255,0.35)] bg-[rgba(143,180,255,0.10)] px-3 py-1 text-[10.5px] tracking-[0.14em] text-[#A9C0FF]">
+            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#8FB4FF]" />
+            공식 원본 링크 안내
+          </span>
+          <h2
+            id="cctv-linkhub-notice-title"
+            className="sky-serif text-[21px] font-extrabold leading-[1.3] tracking-[-0.02em] text-[#F6F8FF] sm:text-[23px]"
+          >
+            공식 원본 링크 안내로 전환합니다
+          </h2>
         </div>
 
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-1.5 rounded-2xl bg-[#f8fafc] px-3 py-3 text-[11.5px] font-medium text-[#64748b] sm:gap-2 sm:text-[12px]">
-          <span>중단 요청 전화 접수</span>
-          <span aria-hidden="true" className="text-[#94a3b8]">
-            →
-          </span>
-          <span className="font-bold text-[#0f172a]">
-            도지사에게 바란다 문의
-          </span>
-          <span aria-hidden="true" className="text-[#94a3b8]">
-            →
-          </span>
-          <span>결과에 따라 결정</span>
+        <div className="mt-3.5 space-y-2.5 text-[13px] leading-[1.68] text-[#C3CEEE] sm:text-[13.5px]">
+          <p>제주도·제주시·서귀포시 공식 안내에 따라 직접 영상 재생은 중단하고, 공식 링크만 최소한으로 안내합니다.</p>
+          <p>
+            흩어진 페이지를 일일이 찾는 불편을 줄이려 만들었는데, 도에서는 이용 편의보다 다른 가치가 더 중요한가 봅니다.
+            그래서 이제는 여러 사이트에 흩어진 공식 원본 링크를 모아 연결해 드리는 방식으로만 제공합니다. 불편을 드려
+            죄송합니다.
+          </p>
+          <p className="text-[#E3E9F8]">마음을 접으려 했던 자체 설치 CCTV에 대한 의욕이 다시 조금씩 생겨나고 있네요.</p>
         </div>
 
-        <p className="mt-5 text-[12px] text-[#94a3b8]">
-          수신 확인: 064-710-3652 (2026.12.22 오전 9:04)
+        <p className="mt-3 border-t border-[#1A2238] pt-3 text-[11px] leading-[1.55] text-[#7C89AC] sm:text-[11.5px]">
+          ※ 영상 출처: 제주특별자치도·제주시·서귀포시 재난안전대책본부 등 각 운영 기관 · 펀제주는 해당 기관과 제휴·보증 관계가 없는 비공식 링크 안내 서비스입니다.
         </p>
+
+        <div className="mt-4 flex items-center justify-end gap-2">
+          <button
+            type="button"
+            onClick={dismissForever}
+            className="h-9 rounded-full border border-[#2A3350] px-4 text-[13px] font-medium text-[#C3CEEE] transition-colors hover:border-[#4A5578] hover:text-white"
+          >
+            다시 보지 않기
+          </button>
+          <button
+            type="button"
+            onClick={closeNow}
+            className="h-9 rounded-full bg-[#8FB4FF] px-5 text-[13px] font-bold text-[#061020] transition-colors hover:bg-[#A9C5FF]"
+          >
+            닫기
+          </button>
+        </div>
       </div>
     </div>
   );
