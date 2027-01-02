@@ -12,6 +12,31 @@ function safeDecode(s: string): string {
   }
 }
 
+// 비노출 도민맛집 상세 응답(410 Gone) — 최소한의 안내 페이지만 담는다.
+const HIDDEN_FOOD_GONE_HTML = `<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>삭제된 페이지 | 펀제주</title>
+<style>
+  html,body{margin:0;height:100%;background:#0b1020;color:#e8ecf7;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+  main{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;box-sizing:border-box}
+  h1{margin:0;font-size:56px;font-weight:800;letter-spacing:-0.02em;color:#c8f751}
+  p{margin:0;font-size:17px;color:#c3cbe0}
+  a{margin-top:14px;display:inline-block;padding:11px 22px;border-radius:999px;background:#c8f751;color:#0b1020;font-weight:700;text-decoration:none}
+</style>
+</head>
+<body>
+<main>
+  <h1>410</h1>
+  <p>삭제된 페이지입니다.</p>
+  <a href="/food">도민맛집 목록으로</a>
+</main>
+</body>
+</html>`;
+
 export function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
@@ -25,12 +50,19 @@ export function middleware(req: NextRequest) {
     }
   }
 
-  // 비노출 도민맛집 상세 — 페이지는 notFound()로 비노출 처리하고, 응답 헤더에도 noindex를 붙인다.
+  // 비노출 도민맛집 상세 — ISR 캐시를 타지 않고 middleware에서 바로 HTTP 410 Gone을 응답한다.
   const hiddenFoodMatch = /^\/food\/([^/]+)\/?$/.exec(pathname);
   if (hiddenFoodMatch && isHiddenFoodId(safeDecode(hiddenFoodMatch[1]))) {
-    const res = NextResponse.next();
-    res.headers.set("X-Robots-Tag", "noindex, nofollow");
-    return res;
+    return new NextResponse(HIDDEN_FOOD_GONE_HTML, {
+      status: 410,
+      headers: {
+        "Content-Type": "text/html; charset=utf-8",
+        "X-Robots-Tag": "noindex, nofollow",
+        "Cache-Control": "public, max-age=0, must-revalidate",
+        "CDN-Cache-Control": "no-store",
+        "Vercel-CDN-Cache-Control": "no-store",
+      },
+    });
   }
 
   // 옛 영상 새 창 주소(/watch/{id}) — 2027-01-01 링크 허브 전환으로 영상 재생을 종료했다.
